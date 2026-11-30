@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="robots" content="noindex,nofollow">
 <title>TrailWalkers 5th Anniversary</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&family=Noto+Sans+Malayalam:wght@500;700&display=swap">
@@ -70,8 +70,10 @@ button,select,input,textarea{font:inherit;color:inherit}
 .nav[aria-current="page"]{background:var(--btn-bg);color:var(--btn-fg)}
 .cnt{margin-left:auto;min-width:1.6rem;padding:1px 8px;border-radius:999px;text-align:center;font-size:.82rem;background:var(--gold);color:#2b2100}
 .app{min-width:0}
+@media(max-width:380px){.date b{font-size:1.15rem}.nights{font-size:.95rem;padding:3px 9px}}
 @media(max-width:480px){
-  .ttl-bar b{font-size:1.35rem}
+  .ttl-bar b{font-size:1.3rem;white-space:normal;line-height:1.05;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  .ttl-bar small{display:none}
   .me-chip{max-width:8rem;padding:0 10px}
   .tbl th,.tbl td{padding:8px 6px}
   .tbl td:first-child{white-space:normal}
@@ -99,8 +101,8 @@ main{padding-block:18px 56px}
 .mal{font-family:var(--display);font-weight:700;color:var(--ok);font-size:1.15rem;letter-spacing:.01em}
 .cd{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:.9rem;background:var(--surface);border:1px solid var(--line);padding:5px 12px;border-radius:999px}
 .cd b{font-family:var(--display);font-size:1.2rem;font-weight:800;color:var(--gold-text)}
-.dates{grid-column:1/-1;display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;max-width:560px}
-.date{background:var(--surface);border-radius:14px;padding:10px 14px}
+.dates{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;max-width:560px}
+.date{background:var(--surface);border-radius:14px;padding:10px 12px;min-width:0}
 .date b{display:block;font-family:var(--display);font-size:1.3rem;font-weight:700;line-height:1.05;white-space:nowrap}
 .date span{font-size:.82rem;color:var(--muted)}
 .nights{justify-self:center;background:var(--pink);color:var(--on-pink);font-family:var(--display);font-weight:700;font-size:1.05rem;padding:3px 12px;border-radius:999px;white-space:nowrap}
@@ -119,6 +121,33 @@ main{padding-block:18px 56px}
 .jump b{font-family:var(--display);font-size:1.35rem;font-weight:700;line-height:1.1;margin-top:6px}
 .jump span{font-size:.82rem;color:var(--muted)}
 @media(min-width:700px){.jump{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.wx{display:grid;gap:8px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.wx-d{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;background:var(--bg);border-radius:12px;padding:10px 6px}
+.wx-d svg{width:30px;height:30px;color:var(--gold-text)}
+.wx-d .day{font-weight:700;font-size:.85rem}
+.wx-d .tmp{font-family:var(--display);font-size:1.4rem;font-weight:700;line-height:1.05}
+.wx-d .tmp small{font-size:.95rem;color:var(--muted);font-weight:600}
+.wx-d .cond{color:var(--muted);font-size:.78rem;line-height:1.2}
+.wx-d .rn{font-size:.8rem}
+#wxCard{padding:12px 14px;gap:8px}
+#wxCard h2{font-size:1.25rem}
+#wxCard .sec-h{align-items:baseline}
+#wxCard .small{font-size:.78rem}
+.mrow{display:flex;gap:12px;align-items:flex-start;padding:11px 0;border-top:1px solid var(--line);cursor:pointer}
+.mrow input{width:22px;height:22px;accent-color:var(--ok);margin-top:2px;flex:none}
+.mrow b{font-weight:600;overflow-wrap:anywhere}
+.mrow small{display:block;color:var(--muted)}
+.mrow.done b{text-decoration:line-through;color:var(--muted)}
+button.nav{border:0;background:transparent;width:100%;text-align:left;font-family:inherit;cursor:pointer}
+.how{display:flex;flex-direction:column;gap:12px}
+.amen{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.amen h3{font-size:1.4rem;font-weight:700}
+.ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.ul li{display:flex;gap:10px;align-items:flex-start;min-width:0}
+.ul li::before{content:"";flex:none;width:.45rem;height:.8rem;margin:.18em .4rem 0 .2em;border:solid var(--ok);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.ul.no li::before{content:"\00d7";width:auto;height:auto;margin:0 .45rem 0 .2rem;border:0;transform:none;color:var(--danger);font-weight:700;font-size:1.15rem;line-height:1.15}
+.ul small{display:block;color:var(--muted);font-size:.85rem}
+@media(max-width:699px){.jump a:last-child:nth-child(odd){grid-column:1/-1}}
 .grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
 .facts{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
 .fact{background:var(--surface);border-radius:16px;padding:14px 18px;min-width:0}
@@ -159,7 +188,7 @@ main{padding-block:18px 56px}
 .tl .n{color:var(--muted);font-size:.93rem;margin-top:2px}
 .tl li.key .h{font-family:var(--display);font-size:1.5rem;font-weight:700}
 .tl li.key{background:var(--surface);margin-inline:-12px;padding-inline:12px;border-radius:12px;border-top-color:transparent}
-@media(max-width:420px){.tl li{grid-template-columns:4.3rem 1fr;gap:4px 10px}}
+@media(max-width:420px){.tl li{grid-template-columns:5rem 1fr;gap:4px 10px}.tl .t{font-size:1.1rem}}
 
 /* route */
 .addr{font-family:var(--display);font-size:1.5rem;font-weight:700;line-height:1.15}
@@ -221,8 +250,8 @@ tfoot td{font-weight:700;border-top:2px solid var(--line)}
 
 /* sheet */
 .sheet-back{position:fixed;inset:0;z-index:50;background:rgba(8,14,16,.55);display:flex;align-items:flex-end;justify-content:center}
-.sheet{width:100%;max-width:560px;max-height:92vh;overflow-y:auto;background:var(--surface);border-radius:20px 20px 0 0;padding:18px max(18px,env(safe-area-inset-left,0px)) calc(18px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:14px}
-@media(min-width:620px){.sheet-back{align-items:center}.sheet{border-radius:20px}}
+.sheet{width:100%;max-width:560px;max-height:100%;overflow-y:auto;overscroll-behavior:contain;background:var(--surface);border-radius:20px 20px 0 0;padding:18px max(18px,env(safe-area-inset-left,0px)) calc(18px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:14px}
+@media(min-width:620px){.sheet-back{align-items:center;padding-block:4vh}.sheet{border-radius:20px;max-height:92%}}
 .sheet h2{font-size:1.7rem;font-weight:700}
 .field{display:flex;flex-direction:column;gap:5px}
 .field label{font-size:.78rem;letter-spacing:.07em;text-transform:uppercase;font-weight:600;color:var(--muted)}
@@ -317,7 +346,7 @@ tfoot td{font-weight:700;border-top:2px solid var(--line)}
       <a class="card" href="#money" style="text-decoration:none;color:inherit"><div class="label">Expenses (AUD)</div><h2 id="ovMoney" class="num">Loading…</h2><p class="muted" id="ovMoneySub">Add what you paid for. Settle up at the end.</p></a>
       <div class="card">
         <div class="label">Good to know</div>
-        <p class="tip">Friday night: no cooking. Eat on the way or bring packed food.</p>
+        <p class="tip">Friday: have dinner on the way, then come. The host has confirmed a kitchen is available for us on the first floor.</p>
         <p class="tip">Saturday dinner is delivered from Melbourne, so we need a head count of 32.</p>
         <p class="tip">Bedtime is 10 PM both nights. No two people from the same family in one room.</p>
       </div>
@@ -357,6 +386,30 @@ tfoot td{font-weight:700;border-top:2px solid var(--line)}
     </div>
   </section>
 
+  <!-- MY TRIP -->
+  <section id="v-mine" class="view"><div id="mineBox" style="display:flex;flex-direction:column;gap:16px"></div></section>
+
+  <!-- HOUSE -->
+  <section id="v-house" class="view">
+    <div class="sec-h"><h2 style="font-size:2rem">The house</h2><a class="btn" target="_blank" rel="noopener" href="https://www.airbnb.com.au/rooms/1276362128108286794">Full Airbnb listing</a></div>
+    <div class="card" id="wxCard">
+      <div class="sec-h"><h2>Weather in Heyfield</h2><span class="muted small" id="wxUpd"></span></div>
+      <div class="wx" id="wxBox"><div class="empty" style="grid-column:1/-1">Loading the forecast…</div></div>
+      <p class="muted small">Forecast from Open-Meteo, refreshed when you open this page.</p>
+    </div>
+    <div class="card" style="background:color-mix(in srgb,var(--warn) 10%,var(--surface))">
+      <h2>Not included</h2>
+      <ul class="ul no">
+        <li><span>Washing machine and dryer<small>Pack enough clothes for two nights.</small></span></li>
+        <li><span>Air conditioning<small>December can be warm. A small fan is worth bringing.</small></span></li>
+        <li><span>Essentials<small>Airbnb counts towels, bed sheets, soap and toilet paper here. Bed linen and soap are listed separately, but bring your own towels and a spare toilet roll.</small></span></li>
+        <li><span>Carbon monoxide alarm<small>If you use the fireplace or heating, keep a window slightly open.</small></span></li>
+      </ul>
+    </div>
+    <div class="amen" id="houseBox"></div>
+    <p class="muted">Amenities as shown under "What this place offers" in the Airbnb listing.</p>
+  </section>
+
   <!-- PEOPLE -->
   <section id="v-people" class="view">
     <div class="tiles">
@@ -372,6 +425,7 @@ tfoot td{font-weight:700;border-top:2px solid var(--line)}
   <!-- FOOD -->
   <section id="v-food" class="view">
     <div class="sec-h"><h2 style="font-size:2rem">Food plan</h2><span class="muted">Order for 32: 27 adults and 5 kids</span></div>
+    <p class="muted">Friday dinner: have it on the way, then come.</p>
     <div class="grid" id="mealBox"></div>
   </section>
 
@@ -432,17 +486,20 @@ const ICONS={
  trip:'<path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/>',
  plan:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
  route:'<path d="M12 21s7-6.2 7-11a7 7 0 10-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>',
+ mine:'<rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4V3h6v1M9 11l2 2 4-4M9 17h6"/>',
+ help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 015 .3c0 1.7-2.5 2-2.5 3.7M12 17h.01"/>',
+ house:'<path d="M4 20V9l8-5 8 5v11"/><path d="M9 20v-6h6v6"/>',
  people:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14.2c2.6.2 4.2 1.9 4.6 4.8"/>',
  food:'<path d="M7 3v8M4 3v5a3 3 0 006 0V3M7 11v10M17 3c-2 2-3 4.5-3 7.5h3V21"/>',
  bring:'<path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 016 0v2"/>',
  money:'<circle cx="12" cy="12" r="9"/><path d="M14.5 9.2c-.6-.8-1.5-1.2-2.5-1.2-1.4 0-2.5.7-2.5 1.8 0 2.7 5 1.4 5 4.2 0 1.1-1.1 1.8-2.5 1.8-1.1 0-2.1-.5-2.7-1.4M12 6v2M12 16v2"/>'
 };
-const JUMP=[['plan','Three days, hour by hour'],['route','Maps and arrival times'],['people','9 families, 32 people'],['food','Who handles each meal'],['bring','Claim what you will carry'],['money','Add costs, settle up']];
-const TABS=[['trip','Overview'],['plan','Schedule'],['route','Route'],['people','Who is coming'],['food','Food'],['bring','Bring'],['money','Expenses']];
+const JUMP=[['mine','Your list, ready to copy'],['plan','Friday to Sunday, hour by hour'],['route','Maps and arrival times'],['house','What the place offers'],['people','9 families, 32 people'],['food','Who handles each meal'],['bring','Claim what you will carry'],['money','Add costs, settle up']];
+const TABS=[['mine','My trip'],['trip','Overview'],['plan','What are we doing?'],['route','Route'],['house','The house'],['people','Who is coming?'],['food','Food'],['bring','Bring'],['money','Expenses']];
 const SCHEDULE=[
   {d:'Friday 4 Dec',s:'Arrival',items:[
     ['2 PM','Check-in opens','Airbnb lets you in from 2 PM. The group aims to arrive between 6:30 and 7 PM.'],
-    ['Evening','Dinner on the way, or packed',"Cooking isn't practical tonight. Eat on the road or bring food to eat at the house."],
+    ['Before you arrive','Have dinner, then come','Eat on the way and aim to arrive between 6:30 and 7 PM.'],
     ['Late','Songs and performances','Warm-up for the anniversary mood. Bring a song, a poem or a bad dance.'],
     ['10 PM','Sleep tight','House rule: no two people from the same family share a room.']
   ]},
@@ -450,7 +507,7 @@ const SCHEDULE=[
     ['7:30 AM','Relaxed Saturday walk','Easy pace, kids welcome.'],
     ['10 AM','Breakfast','Eggs, Costco buns, butter, jam, spreads.'],
     ['11:30 AM','Explore Heyfield','Glenmaggie Weir Reserve and whatever else we find.'],
-    ['Midday','Lunch','Ordered from outside or cooked, depending on interest and what the kitchen allows.'],
+    ['Midday','Lunch','Order in, or cook in the first-floor kitchen, depending on interest.'],
     ['4 PM','1 mtr tea and snacks','Chaaya, and plenty of it.'],
     ['6 PM','5th anniversary celebration','Formal celebration first, then ഊള പരിപാടികൾ: dumb charades, അന്താക്ഷരി, games, music and songs.','key'],
     ['8 PM','Piping hot dinner','Delivered from Melbourne. The celebration carries on after.'],
@@ -463,10 +520,21 @@ const SCHEDULE=[
     ['11 AM','Checkout','Check the rooms, the fridge and the car park for left-behind things.']
   ]}
 ];
+const AMEN=[
+  ['Kitchen and dining',['Kitchen on the first floor, confirmed by the host','Refrigerator','Dishes and cutlery: plates, bowls, cups and other utensils','Wine glasses','Toaster','Dining table']],
+  ['Bathroom',['Hot water','Shampoo','Conditioner','Body soap','Shower gel']],
+  ['Bedroom and laundry',['Bed linen','Extra pillows and blankets','Hangers','Black-out blinds']],
+  ['Heating and fireplace',['Heating','Indoor fireplace','Fireplace screens']],
+  ['Outdoor',['Patio or balcony','Outdoor furniture','Outdoor dining area']],
+  ['Entertainment',['TV','Ping pong table','Books and reading material']],
+  ['Internet',['Wi-Fi']],
+  ['Parking',['Free parking on premises','Free street parking']],
+  ['Home safety',['Smoke alarm','Fire extinguisher','First aid kit','Exterior security cameras on the property (back yard)']],
+  ['Services',['Breakfast is provided','Self check-in','Building staff: someone is available 24 hours a day to let guests in']]
+];
 const MEALS=[
-  {id:'fri-dinner',when:'Friday 4 Dec, evening',t:'Dinner',b:'Eat on the way or bring it packed and eat at the house. No cooking tonight.'},
   {id:'sat-bf',when:'Saturday 5 Dec, 10 AM',t:'Breakfast',b:'Eggs, Costco buns, butter, jam and spreads.'},
-  {id:'sat-lunch',when:'Saturday 5 Dec, midday',t:'Lunch',b:'Order from outside or cook, depending on interest and the kitchen.'},
+  {id:'sat-lunch',when:'Saturday 5 Dec, midday',t:'Lunch',b:'Order in, or cook in the first-floor kitchen, depending on interest.'},
   {id:'sat-tea',when:'Saturday 5 Dec, 4 PM',t:'1 mtr tea and snacks',b:'Tea powder and chaaya pathram are on the Bring list.'},
   {id:'sat-dinner',when:'Saturday 5 Dec, 8 PM',t:'Anniversary dinner',b:'Hot dinner delivered from Melbourne. Order for 32 people: 27 adults and 5 kids.'},
   {id:'sun-bf',when:'Sunday 6 Dec, wake up at will',t:'Breakfast',b:'Bread, eggs, butter, jam, bananas.'}
@@ -484,47 +552,75 @@ function badge(n){return h('span',{class:'badge',style:FB[n]?`background:var(--f
 function who(n){return FB[n]?h('span',{class:'who'},badge(n),FB[n].name):h('span',{class:'muted'},'Unassigned')}
 function toast(msg){const t=h('div',{class:'toast',role:'status'},msg);document.body.append(t);setTimeout(()=>t.remove(),2400)}
 
-const S={bring:[],exp:[],meals:{},eta:{},mode:'family'};
-const L={bring:false,exp:false,meals:false,eta:false,settings:false};
+const S={bring:[],exp:[],meals:{},eta:{}};
+const L={bring:false,exp:false,meals:false,eta:false};
 let db=FS,ro=false,me=parseInt(lsGet('tw-me')||'0',10)||0,bringFilter='all';
 
-/* ---------- money maths ---------- */
-function compute(exps,mode){
-  const W=n=>mode==='head'?FB[n].a:1;
-  const paid={},share={};FAM.forEach(f=>{paid[f.n]=0;share[f.n]=0});
-  let total=0;const byCat={};
+/* ---------- money maths ----------
+   Everything is worked in whole cents so balances always add up to exactly zero.
+   Settling up uses the fewest possible payments: balances are split into the largest number
+   of separate groups that each add up to zero (a group of k people needs k-1 payments),
+   then each group is settled by matching the biggest debt with the biggest credit. */
+function settle(net){
+  const ids=FAM.map(f=>f.n).filter(n=>net[n]!==0);
+  const m=ids.length;if(!m)return[];
+  const val=ids.map(n=>net[n]);
+  const pay=(group)=>{ // group: indexes into ids, sums to zero
+    const dr=group.filter(i=>val[i]<0).map(i=>({n:ids[i],v:-val[i]})).sort((x,y)=>y.v-x.v);
+    const cr=group.filter(i=>val[i]>0).map(i=>({n:ids[i],v:val[i]})).sort((x,y)=>y.v-x.v);
+    const out=[];let i=0,j=0;
+    while(i<dr.length&&j<cr.length){const c=Math.min(dr[i].v,cr[j].v);out.push({from:dr[i].n,to:cr[j].n,cents:c});dr[i].v-=c;cr[j].v-=c;if(dr[i].v===0)i++;if(cr[j].v===0)j++}
+    return out;
+  };
+  if(m>16)return pay(ids.map((_,i)=>i));
+  const full=(1<<m)-1,sum=new Float64Array(full+1),dp=new Int8Array(full+1),prev=new Int8Array(full+1).fill(-1);
+  for(let mask=1;mask<=full;mask++){const low=mask&-mask,i=31-Math.clz32(low);sum[mask]=sum[mask^low]+val[i]}
+  for(let mask=1;mask<=full;mask++){
+    let best=-1,bi=-1;
+    for(let i=0;i<m;i++){if(mask&(1<<i)){const d=dp[mask^(1<<i)];if(d>best){best=d;bi=i}}}
+    dp[mask]=best+(sum[mask]===0?1:0);prev[mask]=bi;
+  }
+  const order=[];for(let mask=full;mask;){const i=prev[mask];order.push(i);mask^=1<<i}
+  order.reverse();
+  const out=[];let group=[],run=0;
+  for(const i of order){group.push(i);run+=val[i];if(run===0){out.push(...pay(group));group=[]}}
+  return out;
+}
+function compute(exps){
+  const ids=FAM.map(f=>f.n);
+  const paid={},share={};ids.forEach(n=>{paid[n]=0;share[n]=0});
+  let total=0,k=0;const byCat={};
   for(const e of exps){
-    const amt=Number(e.amount);if(!(amt>0)||!FB[e.paidBy])continue;
-    const ps=(Array.isArray(e.split)&&e.split.length?e.split.filter(n=>FB[n]):FAM.map(f=>f.n));
-    const ws=ps.reduce((s,n)=>s+W(n),0)||1;
-    paid[e.paidBy]+=amt;total+=amt;byCat[e.cat||'Other']=(byCat[e.cat||'Other']||0)+amt;
-    ps.forEach(n=>{share[n]+=amt*W(n)/ws});
+    const c=Math.round(Number(e.amount)*100);
+    if(!(c>0)||!FB[e.paidBy])continue;
+    const sel=Array.isArray(e.split)?e.split.filter(n=>FB[n]):[];
+    const ps=sel.length?sel:ids;
+    paid[e.paidBy]+=c;total+=c;byCat[e.cat||'Other']=(byCat[e.cat||'Other']||0)+c;
+    const base=Math.floor(c/ps.length),rem=c-base*ps.length,off=k++%ps.length;
+    ps.forEach((n,i)=>{share[n]+=base+(((i-off+ps.length)%ps.length)<rem?1:0)});
   }
-  const net={};FAM.forEach(f=>{net[f.n]=Math.round((paid[f.n]-share[f.n])*100)/100});
-  const cr=FAM.filter(f=>net[f.n]>0.004).map(f=>({n:f.n,v:net[f.n]})).sort((a,b)=>b.v-a.v);
-  const dr=FAM.filter(f=>net[f.n]<-0.004).map(f=>({n:f.n,v:-net[f.n]})).sort((a,b)=>b.v-a.v);
-  const xf=[];let i=0,j=0;
-  while(i<dr.length&&j<cr.length){
-    const m=Math.min(dr[i].v,cr[j].v);
-    if(m>0.004)xf.push({from:dr[i].n,to:cr[j].n,v:Math.round(m*100)/100});
-    dr[i].v-=m;cr[j].v-=m;
-    if(dr[i].v<0.005)i++;if(cr[j].v<0.005)j++;
-  }
-  return{paid,share,net,total,byCat,xf};
+  const net={};ids.forEach(n=>net[n]=paid[n]-share[n]);
+  const d=o=>Object.fromEntries(Object.entries(o).map(([k2,v])=>[k2,v/100]));
+  return{paid:d(paid),share:d(share),net:d(net),total:total/100,byCat:d(byCat),xf:settle(net).map(x=>({from:x.from,to:x.to,v:x.cents/100}))};
 }
 
 /* ---------- sheet (add / edit form) ---------- */
 let sheetEl=null;
-function closeSheet(){if(sheetEl){sheetEl.remove();sheetEl=null}}
+/* Keep the sheet inside the part of the screen the on-screen keyboard leaves visible. */
+function fitSheet(){const vv=window.visualViewport;if(!sheetEl||!vv)return;sheetEl.style.top=vv.offsetTop+'px';sheetEl.style.height=vv.height+'px';sheetEl.style.bottom='auto'}
+if(window.visualViewport){visualViewport.addEventListener('resize',fitSheet);visualViewport.addEventListener('scroll',fitSheet)}
+document.addEventListener('focusin',e=>{const t=e.target;if(sheetEl&&sheetEl.contains(t)&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))setTimeout(()=>{if(sheetEl&&t.scrollIntoView)t.scrollIntoView({block:'center',behavior:'smooth'})},300)});
+function closeSheet(){if(sheetEl){sheetEl.remove();sheetEl=null;document.body.style.overflow=''}}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
 function openSheet(cfg){
   closeSheet();
   const get={},form=h('form',{class:'sheet',novalidate:true});
   form.append(h('h2',null,cfg.title));
+  if(cfg.intro)form.append(cfg.intro);
   cfg.fields.forEach(f=>{
     const id='f-'+f.key;let el;
     if(f.type==='select'){el=h('select',{id},f.options.map(o=>h('option',{value:o.v},o.t)));el.value=String(f.value??'');get[f.key]=()=>el.value}
-    else if(f.type==='textarea'){el=h('textarea',{id,rows:2,placeholder:f.ph});el.value=f.value||'';get[f.key]=()=>el.value.trim()}
+    else if(f.type==='textarea'){el=h('textarea',{id,rows:f.rows||2,placeholder:f.ph,maxlength:f.max||null});el.value=f.value||'';get[f.key]=()=>el.value.trim()}
     else if(f.type==='chips'){
       let all=!Array.isArray(f.value)||!f.value.length,sel=new Set(all?[]:f.value);
       const bAll=h('button',{type:'button'},'Everyone');
@@ -534,12 +630,12 @@ function openSheet(cfg){
       bs.forEach(b=>b.onclick=()=>{const n=+b.dataset.n;if(all){all=false;sel=new Set([n])}else{sel.has(n)?sel.delete(n):sel.add(n);if(!sel.size||sel.size===FAM.length){all=true;sel.clear()}}paint()});
       paint();el=h('div',{class:'chips',id},bAll,bs);get[f.key]=()=>all?'all':[...sel].sort((a,b)=>a-b);
     }
-    else{el=h('input',{id,type:f.type||'text',placeholder:f.ph,step:f.step,inputmode:f.inputmode,autocomplete:'off'});el.value=f.value??'';get[f.key]=()=>el.value.trim()}
+    else{el=h('input',{id,type:f.type||'text',placeholder:f.ph,step:f.step,inputmode:f.inputmode,autocomplete:'off',maxlength:(f.max&&f.type!=='number')?f.max:null});el.value=f.value??'';get[f.key]=()=>el.value.trim()}
     form.append(h('div',{class:'field'},h('label',{for:id},f.label),el,f.hint&&h('p',{class:'hint'},f.hint)));
   });
   const err=h('p',{class:'err',hidden:true});
   const save=h('button',{class:'btn pri',type:'submit'},cfg.saveLabel||'Save');
-  const act=h('div',{class:'sheet-actions'},save,h('button',{class:'btn',type:'button',onclick:closeSheet},'Cancel'),h('span',{class:'sp'}));
+  const act=h('div',{class:'sheet-actions'},save,h('button',{class:'btn',type:'button',onclick:closeSheet},cfg.cancelLabel||'Cancel'),h('span',{class:'sp'}));
   if(cfg.onDelete){
     let armed=false,tm;
     const del=h('button',{class:'btn danger',type:'button'},'Delete');
@@ -556,16 +652,17 @@ function openSheet(cfg){
     const v={};cfg.fields.forEach(f=>v[f.key]=get[f.key]());
     for(const f of cfg.fields){
       if(f.req&&(v[f.key]===''||v[f.key]==null||v[f.key]==='0')){err.textContent='Please fill in: '+f.label;err.hidden=false;return}
+      if(f.type==='number'&&f.max&&parseFloat(v[f.key])>f.max){err.textContent=f.label+' must be '+f.max.toLocaleString('en-AU')+' or less';err.hidden=false;return}
       if(f.type==='number'&&f.req&&!(parseFloat(v[f.key])>0)){err.textContent=f.label+' must be more than 0';err.hidden=false;return}
     }
     const bad=cfg.validate&&cfg.validate(v);if(bad){err.textContent=bad;err.hidden=false;return}
     save.disabled=true;
-    try{await cfg.onSave(v);closeSheet();toast(cfg.done||'Saved')}
-    catch(e){err.textContent='Could not save. Check your connection and that you have Contributor access.';err.hidden=false;save.disabled=false}
+    try{await cfg.onSave(v);closeSheet();if(cfg.done!==null)toast(cfg.done||'Saved')}
+    catch(e){err.textContent='Could not save. Check your connection and try again.';err.hidden=false;save.disabled=false}
   });
   sheetEl=h('div',{class:'sheet-back',onclick:e=>{if(e.target===sheetEl)closeSheet()}},form);
-  document.body.append(sheetEl);
-  const first=form.querySelector('input,select,textarea');if(first)first.focus({preventScroll:true});
+  document.body.append(sheetEl);document.body.style.overflow='hidden';fitSheet();
+  const first=form.querySelector('input,select,textarea');if(first&&window.matchMedia('(pointer:fine)').matches)first.focus({preventScroll:true});
 }
 const famOpts=(none)=>[{v:'0',t:none||'Not decided'},...FAM.map(f=>({v:String(f.n),t:f.name}))];
 const famOptsReq=()=>[{v:'0',t:'Choose a family'},...FAM.map(f=>({v:String(f.n),t:f.name}))];
@@ -589,16 +686,63 @@ function askFamily(cb){
 }
 function needMe(fn){if(me)fn();else askFamily(fn)}
 function claim(i){needMe(()=>patch('bring',i.id,{who:me}).then(()=>toast('Claimed. Thank you!')).catch(()=>toast('Could not claim')))}
+const EVERYONE=['Towels','A spare toilet roll','Enough clothes for two nights','A small fan'];
+const mineItems=()=>S.bring.filter(i=>+i.who===me).sort((a,b)=>(a.ts||0)-(b.ts||0));
+const mineMeals=()=>MEALS.filter(m=>+((S.meals[m.id]||{}).owner)===me);
+function summaryText(){
+  const e=S.eta[me]||{},it=mineItems(),ml=mineMeals();
+  const L=['TrailWalkers 5th anniversary, Heyfield',FB[me].name,'Fri 4 Dec to Sun 6 Dec. The Lodge, 66 Temple St, Heyfield VIC 3858.','','Friday dinner: have it on the way, then come.',e.plan?'Arriving: '+e.plan:'Arrival time: not added yet','',"I'm bringing:"];
+  if(it.length)it.forEach(i=>L.push('- '+i.what+(i.qty?' ('+i.qty+')':'')));else L.push('- nothing picked yet');
+  if(ml.length){L.push('','Meals I am handling:');ml.forEach(m=>{const d=S.meals[m.id]||{};L.push('- '+m.t+', '+m.when+(d.menu?': '+d.menu:''))})}
+  L.push('','Everyone brings: '+EVERYONE.map(x=>x.charAt(0).toLowerCase()+x.slice(1)).join(', ')+'.');
+  return L.join('\n');
+}
+async function copySummary(){
+  const t=summaryText();
+  try{await navigator.clipboard.writeText(t);toast('Summary copied. Paste it into WhatsApp.')}
+  catch(e){openSheet({title:'Copy this text',saveLabel:'Done',done:null,fields:[{key:'t',label:'Summary',type:'textarea',rows:10,value:t}],onSave:()=>{}});setTimeout(()=>{const x=document.getElementById('f-t');if(x){x.focus();x.select()}},60)}
+}
+function renderMine(){
+  const box=$('mineBox');box.replaceChildren();
+  box.append(h('div',{class:'sec-h'},h('h2',{style:'font-size:2rem'},'My trip'),me?h('button',{class:'btn pri',type:'button',onclick:copySummary},'Copy summary'):null));
+  if(!me){box.append(h('div',{class:'card'},h('p',null,'Pick your family to see what you are bringing, your meals and your arrival time.'),h('div',{class:'btns'},h('button',{class:'btn pri',type:'button',onclick:()=>askFamily(()=>{})},'Pick your family'))))}
+  else box.append(h('p',{class:'who',style:'font-size:1.1rem'},badge(me),FB[me].name));
+  box.append(h('div',{class:'card'},h('h2',null,'Everyone brings'),h('p',{class:'tip'},'Friday dinner: have it on the way, then come.'),h('ul',{class:'ul'},EVERYONE.map(x=>h('li',null,x)))));
+  if(!me)return;
+  if(!db||!L.bring){box.append(loadingOrEmpty('bring',''));return}
+  const it=mineItems(),pk=it.filter(i=>i.packed).length;
+  box.append(h('div',{class:'card'},
+    h('div',{class:'sec-h'},h('h2',null,"What I'm bringing"),h('span',{class:'muted num'},it.length?pk+' of '+it.length+' packed':'')),
+    it.length?it.map(i=>{
+      const cb=h('input',{type:'checkbox','aria-label':'Packed: '+i.what,class:'w'});cb.checked=!!i.packed;
+      cb.onchange=()=>{const v=cb.checked;patch('bring',i.id,{packed:v}).catch(()=>{toast('Could not update');cb.checked=!v})};
+      const sub=[i.qty&&('Qty: '+i.qty),Number(i.cost)>0&&('Cost: '+fmt(Number(i.cost))),i.notes].filter(Boolean).join(' · ');
+      return h('label',{class:'mrow'+(i.packed?' done':'')},cb,h('span',null,h('b',null,i.what),sub&&h('small',null,sub)));
+    }):h('div',{class:'empty'},'Nothing yet. Open the Bring tab and tap "I\'ll bring" on what you will carry.'),
+    h('div',{class:'btns'},h('a',{class:'btn',href:'#bring'},'Open Bring'))));
+  const ml=mineMeals();
+  if(ml.length)box.append(h('div',{class:'card'},h('h2',null,'Meals I am handling'),ml.map(m=>{const d=S.meals[m.id]||{};return h('div',{class:'mrow',style:'cursor:default'},h('span',null,h('b',null,m.t),h('small',null,m.when+(d.menu?': '+d.menu:''))))})));
+  const e=S.eta[me]||{};
+  box.append(h('div',{class:'card'},h('h2',null,'My arrival'),h('p',null,e.plan||h('span',{class:'muted'},'Not added yet')),h('div',{class:'btns'},h('button',{class:'btn sm w',type:'button',onclick:()=>editEta(me)},e.plan?'Edit':'Add time'))));
+}
+function showWelcome(){
+  const steps=['Pick your family. We use it to show who claimed and who paid.','Tap "I\'ll bring" on the Bring tab for what you will carry.','Add your arrival time on the Route tab.','Add costs on the Expenses tab as you pay.','Then open My trip to see your list.'];
+  openSheet({title:'Welcome, TrailWalkers',saveLabel:'Get started',cancelLabel:'Look around first',done:null,
+    intro:h('div',{class:'how'},h('p',null,'Five years on the trail. This page keeps the plan, the packing list and the costs in one place.'),h('ol',{class:'steps'},steps.map(t=>h('li',null,h('span',null,t)))),h('p',{class:'muted'},'Use the menu button at the top left to move between pages. You can open this guide again from the menu under Help.')),
+    fields:[{key:'fam',label:'Which family are you?',type:'select',options:famOpts('Choose later'),value:me||0}],
+    onSave:v=>{const n=parseInt(v.fam,10)||0;if(n){setMe(n);location.hash='#bring'}}});
+}
 function renderOverview(){
   const open=S.bring.filter(i=>!(+i.who>0)).length;
   $('ovBring').textContent=db&&L.bring?(S.bring.length?`${open} of ${S.bring.length} still unclaimed`:'Nothing listed yet'):'Open the list';
-  const X=allExp(),t=compute(X,S.mode),ready=db&&L.exp&&L.bring;
+  const X=allExp(),t=compute(X),ready=db&&L.exp&&L.bring;
   $('ovMoney').textContent=ready?fmt(t.total):'Open the tracker';
   $('ovMoneySub').textContent=ready&&X.length?`${X.length} expense${X.length>1?'s':''} so far, including costed Bring items. Tap to add or settle up.`:'Add what you paid for. Settle up at the end.';
 }
 
 function renderPlan(){
   const box=$('planBox');box.replaceChildren();
+  box.append(h('div',{class:'sec-h'},h('h2',{style:'font-size:2rem'},'What are we doing?'),h('span',{class:'muted'},'Friday to Sunday')));
   SCHEDULE.forEach(d=>{
     box.append(h('div',{class:'day'},
       h('div',{class:'day-h'},h('h2',null,d.d),h('span',null,d.s)),
@@ -622,10 +766,48 @@ function renderRoute(){
 function editEta(n){
   const e=S.eta[n]||{};
   openSheet({title:`${FB[n].name}: arrival`,fields:[
-    {key:'plan',label:'Possible arrival time',value:e.plan||'',ph:'e.g. Friday around 6:30 PM',hint:'A rough time is fine. You can change it on the day.'}
+    {key:'plan',label:'Possible arrival time',value:e.plan||'',max:200,ph:'e.g. Friday around 6:30 PM',hint:'A rough time is fine. You can change it on the day.'}
   ],onSave:v=>put('eta',String(n),{plan:v.plan}),done:'Arrival time saved'});
 }
 
+const WXI={
+ sun:'<circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3L7 7M17 17l1.7 1.7M5.3 18.7L7 17M17 7l1.7-1.7"/>',
+ part:'<circle cx="8.5" cy="8.5" r="3"/><path d="M8.5 2.5v1.4M2.5 8.5h1.4M4.3 4.3l1 1M12.7 4.3l-1 1"/><path d="M8 20h9.5a3.5 3.5 0 000-7 5 5 0 00-9.6-1A4 4 0 008 20z"/>',
+ cloud:'<path d="M6.5 19h11a4 4 0 000-8 6 6 0 00-11.5-1.2A4.6 4.6 0 006.5 19z"/>',
+ rain:'<path d="M6.5 15h11a4 4 0 000-8 6 6 0 00-11.5-1.2A4.6 4.6 0 006.5 15z"/><path d="M8 18l-1 3M12.5 18l-1 3M17 18l-1 3"/>',
+ storm:'<path d="M6.5 14h11a4 4 0 000-8 6 6 0 00-11.5-1.2A4.6 4.6 0 006.5 14z"/><path d="M12.5 14l-2.5 4h3l-2 4"/>',
+ fog:'<path d="M4 8h16M3 12h18M5 16h14M8 20h8"/>'
+};
+function wxKind(c){if(c===0)return['sun','Sunny'];if(c<=2)return['part','Partly cloudy'];if(c===3)return['cloud','Cloudy'];if(c===45||c===48)return['fog','Fog'];if(c>=95)return['storm','Thunderstorms'];if(c>=80||(c>=61&&c<=67))return['rain','Rain'];if(c>=51&&c<=57)return['rain','Drizzle'];return['cloud','Cloudy']}
+let wxAt=0;
+function maybeWeather(){if(Date.now()-wxAt<30*60e3)return;wxAt=Date.now();loadWeather()}
+async function loadWeather(){
+  const box=$('wxBox'),upd=$('wxUpd');
+  const url='https://api.open-meteo.com/v1/forecast?latitude=-37.98&longitude=146.78&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,wind_speed_10m_max,uv_index_max&timezone=Australia%2FMelbourne&start_date=2026-12-04&end_date=2026-12-06';
+  const fail=m=>{wxAt=0;box.replaceChildren(h('div',{class:'empty',style:'grid-column:1/-1'},m));upd.textContent=''};
+  try{
+    const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),10000);
+    const r=await fetch(url,{signal:ctl.signal});clearTimeout(tm);
+    if(!r.ok)throw new Error('http '+r.status);
+    const j=await r.json(),d=j.daily;
+    if(!d||!d.time||!d.time.length)throw new Error('empty');
+    const days=d.time.map((day,i)=>({day,code:d.weather_code[i],max:d.temperature_2m_max[i],min:d.temperature_2m_min[i],pop:d.precipitation_probability_max[i]||0,mm:d.precipitation_sum[i]||0,wind:d.wind_speed_10m_max[i]||0,uv:d.uv_index_max[i]||0,dn:new Date(day+'T12:00:00').toLocaleDateString('en-AU',{weekday:'short'})}));
+    box.replaceChildren(...days.map(x=>{
+      const [k,label]=wxKind(x.code);
+      const ic=document.createElement('span');ic.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+WXI[k]+'</svg>';
+      return h('div',{class:'wx-d',title:`Wind up to ${Math.round(x.wind)} km/h, UV ${Math.round(x.uv)}`},
+        h('div',{class:'day'},new Date(x.day+'T12:00:00').toLocaleDateString('en-AU',{weekday:'short',day:'numeric',month:'short'})),
+        ic.firstChild,
+        h('div',{class:'tmp num'},Math.round(x.max)+'°',h('small',null,'/'+Math.round(x.min)+'°')),
+        h('div',{class:'cond'},label),
+        h('div',{class:'rn num'},'Rain '+Math.round(x.pop)+'%'));
+    }));
+    upd.textContent='Updated '+new Date().toLocaleTimeString('en-AU',{hour:'numeric',minute:'2-digit'});
+  }catch(e){fail('The forecast is not available right now. Reload the page to try again.')}
+}
+function renderHouse(){
+  $('houseBox').replaceChildren(...AMEN.map(([t,items])=>h('div',{class:'card'},h('h3',null,t),h('ul',{class:'ul'},items.map(x=>h('li',null,x))))));
+}
 function renderPeople(){
   const rows=FAM.map(f=>h('tr',null,h('td',null,who(f.n)),h('td',{class:'r num'},f.a),h('td',{class:'r num'},f.k||'')));
   $('peopleBox').replaceChildren(h('table',null,
@@ -654,12 +836,12 @@ function editMeal(m){
   const d=S.meals[m.id]||{};
   openSheet({title:`${m.t}, ${m.when}`,fields:[
     {key:'owner',label:'Who is handling it',type:'select',options:famOpts('Nobody yet'),value:d.owner||(me||0)},
-    {key:'menu',label:'Menu',value:d.menu||'',ph:'What will we eat?'},
-    {key:'note',label:'Notes',type:'textarea',value:d.note||'',ph:'Diet needs, kids, where to order from'}
+    {key:'menu',label:'Menu',value:d.menu||'',max:200,ph:'What will we eat?'},
+    {key:'note',label:'Notes',type:'textarea',value:d.note||'',max:300,ph:'Diet needs, kids, where to order from'}
   ],onSave:v=>put('meals',m.id,{owner:parseInt(v.owner,10)||0,menu:v.menu,note:v.note})});
 }
 
-const STARTER=[['food','Eggs from Costco',''],['food','Sandwiches from Costco',''],['food','Juice for kids',''],['food','Soda / Soft drinks',''],['food','Pepper',''],['food','Tea powder',''],['food','Costco buns','Saturday breakfast'],['food','Butter','Saturday and Sunday breakfast'],['food','Jam and spreads','Saturday and Sunday breakfast'],['food','Bread','Sunday breakfast'],['food','Bananas','Sunday breakfast'],['kit','Chaaya Pathram',''],['kit','Arippa',''],['ann','Anniversary Cake','']];
+const STARTER=[['food','Eggs from Costco',''],['food','Sandwiches from Costco',''],['food','Juice for kids',''],['food','Soda / Soft drinks',''],['food','Pepper',''],['food','Tea powder',''],['kit','Chaaya Pathram',''],['kit','Arippa',''],['ann','Anniversary Cake','']];
 async function loadStarter(){if(S.bring.length)return;if(!me){askFamily(loadStarter);return}const t=Date.now();try{await Promise.all(STARTER.map((x,i)=>put('bring',null,{cat:x[0],what:x[1],who:0,qty:'',cost:0,notes:x[2],packed:false,ts:t+i})));toast('Starter list added')}catch(e){toast('Could not add the list')}}
 function renderBring(){
   const box=$('bringBox');box.replaceChildren();
@@ -694,12 +876,12 @@ function itemRow(i){
 function editItem(i,cat){
   const isNew=!i;i=i||{cat,who:me||0};
   openSheet({title:isNew?'Add an item':'Edit item',fields:[
-    {key:'what',label:'What',value:i.what||'',req:true,ph:'e.g. Paper plates'},
+    {key:'what',label:'What',value:i.what||'',req:true,max:120,ph:'e.g. Paper plates'},
     {key:'cat',label:'Group',type:'select',options:CATS.map(c=>({v:c.k,t:c.t})),value:i.cat},
     {key:'who',label:'Who is bringing it',type:'select',options:famOpts('Unclaimed'),value:i.who||0},
-    {key:'qty',label:'Quantity',value:i.qty||'',ph:'e.g. 2 packs'},
-    {key:'cost',label:'Cost (AUD)',type:'number',step:'0.01',inputmode:'decimal',value:i.cost||'',ph:'0.00',hint:'Optional. A cost counts in Expenses, paid by whoever is bringing it and shared by everyone.'},
-    {key:'notes',label:'Notes',value:i.notes||'',ph:'Brand, size, where to buy'}
+    {key:'qty',label:'Quantity',value:i.qty||'',max:40,ph:'e.g. 2 packs'},
+    {key:'cost',label:'Cost (AUD)',type:'number',max:10000,step:'0.01',inputmode:'decimal',value:i.cost||'',ph:'0.00',hint:'Optional. A cost counts in Expenses, paid by whoever is bringing it and shared by everyone.'},
+    {key:'notes',label:'Notes',value:i.notes||'',max:200,ph:'Brand, size, where to buy'}
   ],validate:v=>(parseFloat(v.cost)>0&&!(parseInt(v.who,10)>0))?'Choose who is bringing it, so we know who paid.':(parseFloat(v.cost)<0?'Cost cannot be negative.':''),onSave:v=>{
     const data={what:v.what,cat:v.cat,who:parseInt(v.who,10)||0,qty:v.qty,cost:Math.max(0,Math.round((parseFloat(v.cost)||0)*100)/100),notes:v.notes,packed:!!i.packed,ts:i.ts||Date.now()};
     return put('bring',isNew?null:i.id,data);
@@ -707,7 +889,7 @@ function editItem(i,cat){
 }
 
 function renderMoney(){
-  const X=allExp(),t=compute(X,S.mode);
+  const X=allExp(),t=compute(X);
   const top=$('moneyTop');top.replaceChildren();
   const myNet=me?t.net[me]:null;
   const tiles=h('div',{class:'tiles money'},
@@ -720,11 +902,7 @@ function renderMoney(){
 
   const mid=$('moneyMid');mid.replaceChildren();
   // settle up
-  const set=h('div',{class:'card'},h('h2',null,'Settle up'));
-  const seg=h('div',{class:'seg w',role:'group','aria-label':'How to split'},
-    h('button',{type:'button','aria-pressed':S.mode==='family',onclick:()=>setMode('family')},'Equal per family'),
-    h('button',{type:'button','aria-pressed':S.mode==='head',onclick:()=>setMode('head')},'Per adult, kids free'));
-  set.append(h('p',{class:'muted'},'Shared expenses are split this way.'),seg);
+  const set=h('div',{class:'card'},h('div',{class:'sec-h'},h('h2',null,'Settle up'),t.xf.length?h('span',{class:'muted num'},t.xf.length+(t.xf.length===1?' payment':' payments')):null),h('p',{class:'muted'},'Costs are split equally per family.'));
   if(t.xf.length)t.xf.forEach(x=>set.append(h('div',{class:'xfer'},who(x.from),'pays',who(x.to),h('span',{class:'a num'},fmt(x.v)))));
   else set.append(h('div',{class:'empty'},S.exp.length?'Everyone is settled.':'Add an expense to see who pays whom.'));
   mid.append(set);
@@ -752,16 +930,15 @@ function renderMoney(){
       h('span',{class:'m'},h('span',{class:'pill'},e.cat||'Other'),e.fromItem&&h('span',{class:'pill ok'},'From Bring list'),h('span',{class:'by'},'Paid by',who(e.paidBy)),h('span',null,sp),e.notes&&h('span',null,e.notes))));
   });
 }
-async function setMode(m){if(ro||S.mode===m)return;if(!me){askFamily(()=>setMode(m));return}try{await put('settings','split',{mode:m})}catch(e){toast('Could not change the split')}}
 function editExp(e){
   const isNew=!e;e=e||{paidBy:me||0,cat:'Food and drinks',split:'all'};
   openSheet({title:isNew?'Add an expense':'Edit expense',fields:[
-    {key:'what',label:'What was it for',value:e.what||'',req:true,ph:'e.g. Costco eggs and buns'},
-    {key:'amount',label:'Amount (AUD)',type:'number',step:'0.01',inputmode:'decimal',value:e.amount||'',req:true,ph:'0.00'},
+    {key:'what',label:'What was it for',value:e.what||'',req:true,max:120,ph:'e.g. Costco eggs and buns'},
+    {key:'amount',label:'Amount (AUD)',type:'number',max:20000,step:'0.01',inputmode:'decimal',value:e.amount||'',req:true,ph:'0.00'},
     {key:'paidBy',label:'Paid by',type:'select',options:famOptsReq(),value:e.paidBy||0,req:true},
     {key:'cat',label:'Category',type:'select',options:XCATS.map(c=>({v:c,t:c})),value:e.cat},
     {key:'split',label:'Shared between',type:'chips',value:e.split,hint:'Leave on Everyone unless only some families use it.'},
-    {key:'notes',label:'Notes',value:e.notes||'',ph:'Receipt reference, what was bought'}
+    {key:'notes',label:'Notes',value:e.notes||'',max:200,ph:'Receipt reference, what was bought'}
   ],onSave:v=>put('expenses',isNew?null:e.id,{what:v.what,amount:Math.round(parseFloat(v.amount)*100)/100,paidBy:parseInt(v.paidBy,10),cat:v.cat,split:v.split,notes:v.notes,ts:e.ts||Date.now()}),
   onDelete:isNew?null:()=>del('expenses',e.id),done:isNew?'Expense added':'Saved'});
 }
@@ -770,13 +947,14 @@ function svg(id){const w=document.createElement('span');w.innerHTML='<svg viewBo
 const TT=Object.fromEntries(TABS);
 function buildNav(){
   const grp=(label,ids)=>[h('div',{class:'nav-g'},label),...ids.map(id=>h('a',{class:'nav',href:'#'+id,'data-id':id,onclick:closeDrawer},svg(id),TT[id],h('span',{class:'cnt',id:'cnt-'+id,hidden:true})))];
-  $('navList').append(...grp('The trip',['trip','plan','route','people']),...grp('Plan together',['food','bring','money']));
+  $('navList').append(...grp('For you',['mine']),...grp('The trip',['trip','plan','route','house','people']),...grp('Plan together',['food','bring','money']),h('div',{class:'nav-g'},'Help'),h('button',{class:'nav',type:'button',onclick:()=>{closeDrawer();showWelcome()}},svg('help'),'How this works?'));
   $('jump').append(...JUMP.map(([id,hint])=>h('a',{href:'#'+id},svg(id),h('b',null,TT[id]),h('span',null,hint))));
 }
 function setCnt(id,n,label){const e=$('cnt-'+id);if(!e)return;e.hidden=!(n>0);e.textContent=n>0?n:'';if(label)e.title=label}
 function renderNav(){
   const chip=$('meChip');chip.replaceChildren();
   if(me){chip.classList.remove('none');chip.append(badge(me),h('span',{class:'nm'},first(me)))}else{chip.classList.add('none');chip.append('Who am I?')}
+  setCnt('mine',db&&L.bring&&me?S.bring.filter(i=>+i.who===me&&!i.packed).length:0,'Items you still need to pack');
   setCnt('bring',db&&L.bring?S.bring.filter(i=>!(+i.who>0)).length:0,'Items nobody has claimed yet');
   setCnt('food',db&&L.meals?MEALS.filter(m=>!(+(S.meals[m.id]||{}).owner>0)).length:0,'Meals with nobody handling them');
 }
@@ -785,7 +963,7 @@ const wide=()=>window.matchMedia('(min-width:900px)').matches;
 function syncDrawer(){const d=$('drawer');d.inert=!wide()&&!d.classList.contains('open')}
 function openDrawer(){const d=$('drawer');d.classList.add('open');d.inert=false;$('scrim').hidden=false;$('menuBtn').setAttribute('aria-expanded','true');if(!wide()){document.body.style.overflow='hidden';const c=d.querySelector('.nav[aria-current]')||d.querySelector('.nav');if(c)c.focus({preventScroll:true})}}
 function closeDrawer(){const d=$('drawer');d.classList.remove('open');$('scrim').hidden=true;$('menuBtn').setAttribute('aria-expanded','false');document.body.style.overflow='';syncDrawer()}
-function renderAll(){renderOverview();renderRoute();renderFood();renderBring();renderMoney();renderNav()}
+function renderAll(){renderOverview();renderRoute();renderFood();renderBring();renderMoney();renderMine();renderNav()}
 
 /* ---------- hero extras ---------- */
 function drawTrail(){
@@ -812,6 +990,7 @@ function show(){
   document.querySelectorAll('.nav').forEach(a=>{if(a.dataset.id===id)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   $('curTitle').textContent=TT[id];
   closeDrawer();
+  if(id==='house')maybeWeather();
   window.scrollTo(0,0);
 }
 function init(){
@@ -827,7 +1006,8 @@ function init(){
   $('addExp').onclick=()=>needMe(()=>editExp(null));
   const setFilter=f=>{bringFilter=f;$('bringFilter').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.f===f));renderBring()};
   $('bringFilter').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const f=b.dataset.f;if(f==='mine'&&!me){askFamily(()=>setFilter('mine'));return}setFilter(f)});
-  drawTrail();countdown();renderPlan();renderPeople();renderAll();
+  drawTrail();countdown();renderPlan();renderPeople();renderHouse();renderAll();
+  if(!lsGet('tw-welcomed')){lsSet('tw-welcomed','1');setTimeout(showWelcome,500)}
   window.addEventListener('hashchange',show);show();
 }
 
@@ -841,7 +1021,6 @@ async function connect(){
   watch('expenses',s=>{S.exp=s.docs.map(d=>({id:d.id,...d.data()}))},'exp');
   watch('meals',s=>{S.meals={};s.docs.forEach(d=>S.meals[d.id]=d.data())},'meals');
   watch('eta',s=>{S.eta={};s.docs.forEach(d=>S.eta[d.id]=d.data())},'eta');
-  watch('settings',s=>{const d=s.docs.find(x=>x.id==='split');S.mode=d&&d.data().mode==='head'?'head':'family'},'settings');
 }
 init();connect();
 
