@@ -504,7 +504,7 @@ const SCHEDULE=[
     ['10 PM','Sleep tight','House rule: no two people from the same family share a room.']
   ]},
   {d:'Saturday 5 Dec',s:'The big day',items:[
-    ['7:30 AM','Relaxed Saturday walk','Easy pace, kids welcome.'],
+    ['7:30 AM','Saturday morning walk: Blores Hill Tramway','A relaxed start to the day.','',{href:'https://www.alltrails.com/en-gb/trail/australia/victoria/blores-hill-tramway?sh=jookry',label:'Trail details on AllTrails'}],
     ['10 AM','Breakfast','Eggs, Costco buns, butter, jam, spreads.'],
     ['11:30 AM','Explore Heyfield','Glenmaggie Weir Reserve and whatever else we find.'],
     ['Midday','Lunch','Order in, or cook in the first-floor kitchen, depending on interest.'],
@@ -746,7 +746,7 @@ function renderPlan(){
   SCHEDULE.forEach(d=>{
     box.append(h('div',{class:'day'},
       h('div',{class:'day-h'},h('h2',null,d.d),h('span',null,d.s)),
-      h('ul',{class:'tl'},d.items.map(([t,hd,n,k])=>h('li',{class:k||''},h('div',{class:'t'},t),h('div',null,h('div',{class:'h'},hd),n&&h('div',{class:'n'},n)))))
+      h('ul',{class:'tl'},d.items.map(([t,hd,n,k,lk])=>h('li',{class:k||''},h('div',{class:'t'},t),h('div',null,h('div',{class:'h'},hd),n&&h('div',{class:'n'},n),lk&&h('a',{class:'btn sm',href:lk.href,target:'_blank',rel:'noopener',style:'margin-top:8px'},lk.label)))))
     ));
   });
 }
