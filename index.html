@@ -140,6 +140,16 @@ main{padding-block:18px 56px}
 .mrow.done b{text-decoration:line-through;color:var(--muted)}
 button.nav{border:0;background:transparent;width:100%;text-align:left;font-family:inherit;cursor:pointer}
 .how{display:flex;flex-direction:column;gap:12px}
+.board{display:grid;grid-auto-flow:column;grid-auto-columns:82%;gap:12px;align-items:start;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;padding-bottom:6px;scrollbar-width:thin}
+.kcol{scroll-snap-align:start;background:var(--surface2);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.kcol-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:2px 4px}
+.kcol-h h3{font-size:1.5rem;font-weight:800}
+.kcol-h span{color:var(--muted);font-weight:600;font-size:.9rem}
+.kcard{background:var(--surface);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:3px}
+.kcard h4{font-family:var(--display);font-size:1.3rem;font-weight:700;margin:0;line-height:1.1}
+.kcard p{color:var(--muted);font-size:.93rem}
+.kwhen{font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;font-weight:600;color:var(--gold-text)}
+@media(min-width:760px){.board{grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible}.swipe-hint{display:none}}
 .amen{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
 .amen h3{font-size:1.4rem;font-weight:700}
 .ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
@@ -427,8 +437,8 @@ tfoot td{font-weight:700;border-top:2px solid var(--line)}
   <!-- FOOD -->
   <section id="v-food" class="view">
     <div class="sec-h"><h2 style="font-size:2rem">Food plan</h2><span class="muted">Order for <span data-n="people">33</span>: <span data-n="adults">29</span> adults and <span data-n="kids">4</span> kids</span></div>
-    <p class="muted">Friday dinner: have it on the way, then come.</p>
-    <div class="grid" id="mealBox"></div>
+    <p class="muted swipe-hint">Swipe sideways to see each day.</p>
+    <div class="board" id="mealBox"></div>
   </section>
 
   <!-- BRING -->
@@ -511,7 +521,7 @@ const SCHEDULE=[
     ['7:30 AM','Saturday morning walk: Blores Hill Tramway','A relaxed start to the day. Bring trail walking shoes.','',{href:'https://www.alltrails.com/en-gb/trail/australia/victoria/blores-hill-tramway?sh=jookry',label:'Trail details on AllTrails'}],
     ['10 AM','Breakfast','Eggs, Costco buns, butter, jam, spreads.'],
     ['11:30 AM','Explore Heyfield','Glenmaggie Weir Reserve and whatever else we find.'],
-    ['Midday','Lunch','Order in, or cook in the first-floor kitchen, depending on interest.'],
+    ['Midday','Lunch','From local cafes or restaurants.'],
     ['4 PM','1 mtr tea and snacks','Chaaya, and plenty of it.'],
     ['6 PM','5th anniversary celebration','Formal celebration first, then ഊള പരിപാടികൾ: dumb charades, അന്താക്ഷരി, games, music and songs.','key'],
     ['8 PM','Piping hot dinner','Delivered from Melbourne. The celebration carries on after.'],
@@ -535,12 +545,16 @@ const AMEN=[
   ['Home safety',['Smoke alarm','Fire extinguisher','First aid kit','Exterior security cameras on the property (back yard)']],
   ['Services',['Breakfast is provided','Self check-in','Building staff: someone is available 24 hours a day to let guests in']]
 ];
-const MEALS=[
-  {id:'sat-bf',when:'Saturday 5 Dec, 10 AM',t:'Breakfast',b:'Eggs, Costco buns, butter, jam and spreads.'},
-  {id:'sat-lunch',when:'Saturday 5 Dec, midday',t:'Lunch',b:'Order in, or cook in the first-floor kitchen, depending on interest.'},
-  {id:'sat-tea',when:'Saturday 5 Dec, 4 PM',t:'1 mtr tea and snacks',b:'Tea powder and chaaya pathram are on the What to bring? page.'},
-  {id:'sat-dinner',when:'Saturday 5 Dec, 8 PM',t:'Anniversary dinner',b:`Hot dinner delivered from Melbourne. Order for ${TOT.people} people: ${TOT.adults} adults and ${TOT.kids} kids.`},
-  {id:'sun-bf',when:'Sunday 6 Dec, wake up at will',t:'Breakfast',b:'Bread, eggs, butter, jam, bananas.'}
+const FOOD_DAYS=[
+  {d:'Friday',date:'4 Dec',items:[
+    {when:'Evening',t:'Dinner',b:'Have it on the way, then come.'}]},
+  {d:'Saturday',date:'5 Dec',items:[
+    {when:'10 AM',t:'Breakfast',b:'Eggs, Costco buns, butter, jam and spreads.'},
+    {when:'Midday',t:'Lunch',b:'From local cafes or restaurants.'},
+    {when:'4 PM',t:'1 mtr tea and snacks',b:'Tea powder and chaaya pathram are on the What to bring? page.'},
+    {when:'8 PM',t:'Anniversary dinner',b:()=>`Hot dinner delivered from Melbourne. Order for ${TOT.people} people: ${TOT.adults} adults and ${TOT.kids} kids.`}]},
+  {d:'Sunday',date:'6 Dec',items:[
+    {when:'Wake up at will',t:'Breakfast',b:'Bread, eggs, butter, jam, bananas.'}]}
 ];
 
 /* ---------- helpers ---------- */
@@ -555,8 +569,8 @@ function badge(n){return h('span',{class:'badge',style:FB[n]?`background:var(--f
 function who(n){return FB[n]?h('span',{class:'who'},badge(n),FB[n].name):h('span',{class:'muted'},'Unassigned')}
 function toast(msg){const t=h('div',{class:'toast',role:'status'},msg);document.body.append(t);setTimeout(()=>t.remove(),2400)}
 
-const S={bring:[],exp:[],meals:{},eta:{}};
-const L={bring:false,exp:false,meals:false,eta:false};
+const S={bring:[],exp:[],eta:{}};
+const L={bring:false,exp:false,eta:false};
 let db=FS,ro=false,me=parseInt(lsGet('tw-me')||'0',10)||0,bringFilter='all';
 
 /* ---------- money maths ----------
@@ -693,12 +707,10 @@ const EVERYONE=['Enough clothes for two nights','Trail walking shoes for the Sat
 const packGet=()=>{try{return JSON.parse(lsGet('tw-pack')||'{}')}catch(e){return{}}};
 const packSet=o=>lsSet('tw-pack',JSON.stringify(o));
 const mineItems=()=>S.bring.filter(i=>+i.who===me).sort((a,b)=>(a.ts||0)-(b.ts||0));
-const mineMeals=()=>MEALS.filter(m=>+((S.meals[m.id]||{}).owner)===me);
 function summaryText(){
-  const e=S.eta[me]||{},it=mineItems(),ml=mineMeals();
+  const e=S.eta[me]||{},it=mineItems();
   const L=['TrailWalkers 5th anniversary, Heyfield',FB[me].name,'Fri 4 Dec to Sun 6 Dec. The Lodge, 66 Temple St, Heyfield VIC 3858.','','Friday dinner: have it on the way, then come.',e.plan?'Arriving: '+e.plan:'Arrival time: not added yet','',"I'm bringing:"];
   if(it.length)it.forEach(i=>L.push('- '+i.what+(i.qty?' ('+i.qty+')':'')));else L.push('- nothing picked yet');
-  if(ml.length){L.push('','Meals I am handling:');ml.forEach(m=>{const d=S.meals[m.id]||{};L.push('- '+m.t+', '+m.when+(d.menu?': '+d.menu:''))})}
   L.push('','Everyone brings: '+EVERYONE.map(x=>x.charAt(0).toLowerCase()+x.slice(1)).join(', ')+'.');
   return L.join('\n');
 }
@@ -742,10 +754,7 @@ function renderMine(){
     }
   }
   box.append(everyoneCard());
-  if(me){
-    const ml=mineMeals();
-    if(ml.length)box.append(h('div',{class:'card'},h('h2',null,'Meals I am handling'),ml.map(m=>{const d=S.meals[m.id]||{};return h('div',{class:'mrow',style:'cursor:default'},h('span',null,h('b',null,m.t),h('small',null,m.when+(d.menu?': '+d.menu:''))))})));
-  }
+  
 }
 function showWelcome(){
   const steps=['Pick your family. We use it to show who claimed and who paid.','Tap "I\'ll bring" on the What to bring? page for what you will carry.','Add your arrival time on the Route tab.','Add costs on the Expenses tab as you pay.','Then open My trip to see your list.'];
@@ -841,26 +850,12 @@ function renderPeople(){
 
 function renderFood(){
   const box=$('mealBox');box.replaceChildren();
-  MEALS.forEach(m=>{
-    const d=S.meals[m.id]||{};
-    box.append(h('div',{class:'meal'},
-      h('div',{class:'label'},m.when),h('h3',null,m.t),h('p',{class:'muted'},m.b),
-      d.menu&&h('p',null,h('b',null,'Menu: '),d.menu),
-      d.note&&h('p',{class:'muted'},d.note),
-      h('div',{class:'row'},
-        +d.owner>0?h('span',{class:'who'},'Handled by',who(+d.owner)):h('span',{class:'pill warn'},'Nobody yet'),
-        h('button',{class:'btn sm w',type:'button',onclick:()=>needMe(()=>editMeal(m))},+d.owner>0?'Edit':'I can take this')
-      )
-    ));
+  FOOD_DAYS.forEach(day=>{
+    box.append(h('section',{class:'kcol','aria-label':day.d+' '+day.date},
+      h('div',{class:'kcol-h'},h('h3',null,day.d),h('span',null,day.date)),
+      day.items.map(m=>h('div',{class:'kcard'},
+        h('div',{class:'kwhen'},m.when),h('h4',null,m.t),h('p',null,typeof m.b==='function'?m.b():m.b)))));
   });
-}
-function editMeal(m){
-  const d=S.meals[m.id]||{};
-  openSheet({title:`${m.t}, ${m.when}`,fields:[
-    {key:'owner',label:'Who is handling it',type:'select',options:famOpts('Nobody yet'),value:d.owner||(me||0)},
-    {key:'menu',label:'Menu',value:d.menu||'',max:200,ph:'What will we eat?'},
-    {key:'note',label:'Notes',type:'textarea',value:d.note||'',max:300,ph:'Diet needs, kids, where to order from'}
-  ],onSave:v=>put('meals',m.id,{owner:parseInt(v.owner,10)||0,menu:v.menu,note:v.note})});
 }
 
 const STARTER=[['food','Eggs from Costco',''],['food','Sandwiches from Costco',''],['food','Juice for kids',''],['food','Soda / Soft drinks',''],['food','Pepper',''],['food','Tea powder',''],['kit','Chaaya Pathram',''],['kit','Arippa',''],['ann','Anniversary Cake','']];
@@ -978,7 +973,6 @@ function renderNav(){
   if(me){chip.classList.remove('none');chip.append(badge(me),h('span',{class:'nm'},first(me)))}else{chip.classList.add('none');chip.append('Who am I?')}
   setCnt('mine',db&&L.bring&&me?S.bring.filter(i=>+i.who===me&&!i.packed).length:0,'Items you still need to pack');
   setCnt('bring',db&&L.bring?S.bring.filter(i=>!(+i.who>0)).length:0,'Items nobody has claimed yet');
-  setCnt('food',db&&L.meals?MEALS.filter(m=>!(+(S.meals[m.id]||{}).owner>0)).length:0,'Meals with nobody handling them');
 }
 /* side menu */
 const wide=()=>window.matchMedia('(min-width:900px)').matches;
@@ -1043,7 +1037,6 @@ async function connect(){
   const watch=(path,apply,key)=>db.collection(path).onSnapshot(s=>{apply(s);if(!s.metadata.fromCache){L[key]=true;done()}renderAll()},err);
   watch('bring',s=>{S.bring=s.docs.map(d=>({id:d.id,...d.data()}))},'bring');
   watch('expenses',s=>{S.exp=s.docs.map(d=>({id:d.id,...d.data()}))},'exp');
-  watch('meals',s=>{S.meals={};s.docs.forEach(d=>S.meals[d.id]=d.data())},'meals');
   watch('eta',s=>{S.eta={};s.docs.forEach(d=>S.eta[d.id]=d.data())},'eta');
 }
 init();connect();
