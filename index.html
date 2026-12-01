@@ -403,7 +403,7 @@ tfoot td{font-weight:700;border-top:2px solid var(--line)}
       <ul class="ul no">
         <li><span>Washing machine and dryer<small>Pack enough clothes for two nights.</small></span></li>
         <li class="info"><span>Air conditioning<small>Info: it may get warmer on warm days.</small></span></li>
-        <li><span>Essentials<small>Bring a spare toilet roll.</small></span></li>
+        <li><span>Essentials</span></li>
         <li><span>Carbon monoxide alarm<small>If you use the fireplace or heating, keep a window slightly open.</small></span></li>
       </ul>
     </div>
@@ -687,7 +687,7 @@ function askFamily(cb){
 }
 function needMe(fn){if(me)fn();else askFamily(fn)}
 function claim(i){needMe(()=>patch('bring',i.id,{who:me}).then(()=>toast('Claimed. Thank you!')).catch(()=>toast('Could not claim')))}
-const EVERYONE=['A spare toilet roll','Enough clothes for two nights','Trail walking shoes for the Saturday walk'];
+const EVERYONE=['Enough clothes for two nights','Trail walking shoes for the Saturday walk'];
 const packGet=()=>{try{return JSON.parse(lsGet('tw-pack')||'{}')}catch(e){return{}}};
 const packSet=o=>lsSet('tw-pack',JSON.stringify(o));
 const mineItems=()=>S.bring.filter(i=>+i.who===me).sort((a,b)=>(a.ts||0)-(b.ts||0));
