@@ -395,6 +395,42 @@ for(const w of [360,1200]){await p.setViewportSize({width:w,height:800});for(con
   const o=await p.evaluate(()=>[document.documentElement.scrollWidth,document.documentElement.clientWidth]);ck(`S14 ${w}px ${id}: no sideways scroll with 10 families`,o[0]<=o[1],o.join('/'))}}
 ck('S14 no console errors',p.errs.length===0,p.errs.join(' | '));await p.close();
 
+// ============ S15 kids' read-only link ============
+await L.clear();
+await L.seed('bring','k1',{cat:'food',what:'Juice for kids',who:3,qty:'',notes:'',packed:false,cost:0,ts:1});
+await L.seed('bring','k2',{cat:'ann',what:'Balloons',who:0,qty:'',notes:'',packed:false,cost:0,ts:2});
+await L.seed('expenses','kx',{what:'Airbnb booking',amount:1000,paidBy:7,cat:'Accommodation',split:'all',notes:'',ts:3});
+await L.seed('eta','3',{plan:'Friday 6 PM'});
+const before=JSON.stringify([await L.list('bring'),await L.list('expenses'),await L.list('eta')]);
+p=await mk({welcomed:false,me:0});await p.goto('http://localhost:5000/?kids#trip');await p.waitForTimeout(1500);
+ck('S15 kids link: no welcome card',(await p.locator('.sheet').count())===0);
+ck('S15 kids link: "View only" banner shows',await p.locator('.ro-note:visible').count()===1&&(await p.innerText('.ro-note')).includes('View only'));
+const KP={mine:'Everyone brings',trip:'years',plan:'Saturday morning walk',route:'When are you reaching?',house:'Not available in the house',people:'Total',food:'Anniversary dinner',bring:'Juice for kids',money:'Airbnb booking'};
+for(const [id,txt] of Object.entries(KP)){
+  await p.evaluate(i=>location.hash='#'+i,id);await p.waitForTimeout(400);
+  const v=await p.evaluate(()=>({kids:new URLSearchParams(location.search).has('kids'),body:document.querySelector('section.view.on').innerText,
+    edit:[...document.querySelectorAll('section.view.on button:not(.exp), section.view.on input[type=checkbox]')].filter(e=>e.offsetParent!==null).map(e=>e.textContent.trim()||e.type)}));
+  const allowed=v.edit.every(t=>['Copy summary','Copy address','Pick your family','All','Unclaimed','Mine','Open What to bring?'].includes(t));
+  ck('S15 kids '+id+': page shows, still view-only, no edit buttons or tick boxes',v.kids&&v.body.includes(txt)&&allowed,'visible controls: '+JSON.stringify(v.edit)+' hasText '+v.body.includes(txt));
+}
+await p.evaluate(()=>location.hash='#bring');await p.waitForTimeout(300);
+ck('S15 kids: unclaimed item shows "Unclaimed", not a claim button',await p.locator('.item:has-text("Balloons") .pill:has-text("Unclaimed")').count()===1&&!(await p.locator('button:has-text("I\'ll bring"):visible').count()));
+ck('S15 kids: adult hint about costs is hidden',!(await p.locator('text=Add a cost to an item:visible').count()));
+ck('S15 kids: claimed item shows who is bringing it',await p.locator('.item:has-text("Juice for kids"):has-text("Nikhil & Anu")').count()===1);
+await p.evaluate(()=>location.hash='#money');await p.waitForTimeout(300);
+await p.locator('.exp:has-text("Airbnb booking")').click();await p.waitForTimeout(300);
+ck('S15 kids: tapping an expense does not open an edit form',(await p.locator('.sheet').count())===0);
+ck('S15 kids: no Add expense button',!(await p.locator('#addExp:visible').count()));
+await p.click('#menuBtn');await p.waitForTimeout(300);
+ck('S15 kids: menu has no "How this works?" (that guide is about editing)',!(await p.locator('.nav:has-text("How this works"):visible').count()));
+await p.keyboard.press('Escape');
+ck('S15 kids: a reload keeps view-only',(await (async()=>{await p.reload();await p.waitForTimeout(1200);return p.evaluate(()=>document.body.classList.contains('ro'))})()));
+ck('S15 kids: nothing in the database changed',JSON.stringify([await L.list('bring'),await L.list('expenses'),await L.list('eta')])===before);
+ck('S15 no console errors',p.errs.length===0,p.errs.join(' | '));await p.close();
+p=await mk();await go(p,'bring');
+ck('S15 normal link is unaffected: edit buttons still there',await p.locator('.item:has-text("Balloons") button:has-text("bring")').count()===1&&!(await p.locator('.ro-note:visible').count()));
+await p.close();
+
 // ============ S11 security rules, hit directly with no sign-in ============
 const put=async(path,body)=>{const r=await fetch(`${BASE}/${path}`,{method:'PATCH',headers:{'content-type':'application/json'},body:JSON.stringify({fields:Object.fromEntries(Object.entries(body).map(([k,v])=>[k,toV(v)]))})});return r.status};
 const toV=v=>v===null?{nullValue:null}:typeof v==='string'?{stringValue:v}:typeof v==='boolean'?{booleanValue:v}:typeof v==='number'?(Number.isInteger(v)?{integerValue:String(v)}:{doubleValue:v}):Array.isArray(v)?{arrayValue:{values:v.map(toV)}}:{};
