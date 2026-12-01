@@ -404,7 +404,7 @@ await L.seed('eta','3',{plan:'Friday 6 PM'});
 const before=JSON.stringify([await L.list('bring'),await L.list('expenses'),await L.list('eta')]);
 p=await mk({welcomed:false,me:0});await p.goto('http://localhost:5000/?kids#trip');await p.waitForTimeout(1500);
 ck('S15 kids link: no welcome card',(await p.locator('.sheet').count())===0);
-ck('S15 kids link: "View only" banner shows',await p.locator('.ro-note:visible').count()===1&&(await p.innerText('.ro-note')).includes('View only'));
+ck('S15 kids link: no "View only" banner',!(await p.locator('text=View only').count())&&!(await p.locator('#banner:visible').count()));
 const KP={mine:'Everyone brings',trip:'years',plan:'Saturday morning walk',route:'When are you reaching?',house:'Not available in the house',people:'Total',food:'Anniversary dinner',bring:'Juice for kids',money:'Airbnb booking'};
 for(const [id,txt] of Object.entries(KP)){
   await p.evaluate(i=>location.hash='#'+i,id);await p.waitForTimeout(400);
