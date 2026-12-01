@@ -398,14 +398,15 @@ tfoot td{font-weight:700;border-top:2px solid var(--line)}
       <p class="muted small">Forecast from Open-Meteo, refreshed when you open this page.</p>
     </div>
     <div class="card" style="background:color-mix(in srgb,var(--warn) 10%,var(--surface))">
-      <h2>Not included</h2>
+      <h2>Not available in the house</h2>
       <ul class="ul no">
         <li><span>Washing machine and dryer<small>Pack enough clothes for two nights.</small></span></li>
         <li><span>Air conditioning<small>December can be warm. A small fan is worth bringing.</small></span></li>
-        <li><span>Essentials<small>Airbnb counts towels, bed sheets, soap and toilet paper here. Bed linen and soap are listed separately, but bring your own towels and a spare toilet roll.</small></span></li>
+        <li><span>Essentials<small>Bring your own towels and a spare toilet roll.</small></span></li>
         <li><span>Carbon monoxide alarm<small>If you use the fireplace or heating, keep a window slightly open.</small></span></li>
       </ul>
     </div>
+    <div class="sec"><h2>Amenities in the house</h2></div>
     <div class="amen" id="houseBox"></div>
     <p class="muted">Amenities as shown under "What this place offers" in the Airbnb listing.</p>
   </section>
@@ -431,7 +432,7 @@ tfoot td{font-weight:700;border-top:2px solid var(--line)}
 
   <!-- BRING -->
   <section id="v-bring" class="view">
-    <div class="sec-h"><h2 style="font-size:2rem">What to bring</h2><span class="muted num" id="bringSummary"></span></div>
+    <div class="sec-h"><h2 style="font-size:2rem">What to bring?</h2><span class="muted num" id="bringSummary"></span></div>
     <div class="filters">
       <div class="seg" id="bringFilter" role="group" aria-label="Filter items">
         <button type="button" data-f="all" aria-pressed="true">All</button>
@@ -495,7 +496,7 @@ const ICONS={
  money:'<circle cx="12" cy="12" r="9"/><path d="M14.5 9.2c-.6-.8-1.5-1.2-2.5-1.2-1.4 0-2.5.7-2.5 1.8 0 2.7 5 1.4 5 4.2 0 1.1-1.1 1.8-2.5 1.8-1.1 0-2.1-.5-2.7-1.4M12 6v2M12 16v2"/>'
 };
 const JUMP=[['mine','Your list, ready to copy'],['plan','Friday to Sunday, hour by hour'],['route','Maps and arrival times'],['house','What the place offers'],['people','9 families, 32 people'],['food','Who handles each meal'],['bring','Claim what you will carry'],['money','Add costs, settle up']];
-const TABS=[['mine','My trip'],['trip','Overview'],['plan','What are we doing?'],['route','Route'],['house','The house'],['people','Who is coming?'],['food','Food'],['bring','Bring'],['money','Expenses']];
+const TABS=[['mine','My trip'],['trip','Overview'],['plan','What are we doing?'],['route','Route'],['house','The house'],['people','Who is coming?'],['food','Food'],['bring','What to bring?'],['money','Expenses']];
 const SCHEDULE=[
   {d:'Friday 4 Dec',s:'Arrival',items:[
     ['2 PM','Check-in opens','Airbnb lets you in from 2 PM. The group aims to arrive between 6:30 and 7 PM.'],
@@ -504,7 +505,7 @@ const SCHEDULE=[
     ['10 PM','Sleep tight','House rule: no two people from the same family share a room.']
   ]},
   {d:'Saturday 5 Dec',s:'The big day',items:[
-    ['7:30 AM','Saturday morning walk: Blores Hill Tramway','A relaxed start to the day.','',{href:'https://www.alltrails.com/en-gb/trail/australia/victoria/blores-hill-tramway?sh=jookry',label:'Trail details on AllTrails'}],
+    ['7:30 AM','Saturday morning walk: Blores Hill Tramway','A relaxed start to the day. Bring trail walking shoes.','',{href:'https://www.alltrails.com/en-gb/trail/australia/victoria/blores-hill-tramway?sh=jookry',label:'Trail details on AllTrails'}],
     ['10 AM','Breakfast','Eggs, Costco buns, butter, jam, spreads.'],
     ['11:30 AM','Explore Heyfield','Glenmaggie Weir Reserve and whatever else we find.'],
     ['Midday','Lunch','Order in, or cook in the first-floor kitchen, depending on interest.'],
@@ -526,8 +527,7 @@ const AMEN=[
   ['Bedroom and laundry',['Bed linen','Extra pillows and blankets','Hangers','Black-out blinds']],
   ['Heating and fireplace',['Heating','Indoor fireplace','Fireplace screens']],
   ['Outdoor',['Patio or balcony','Outdoor furniture','Outdoor dining area']],
-  ['Entertainment',['TV','Ping pong table','Books and reading material']],
-  ['Internet',['Wi-Fi']],
+  ['Entertainment',['TV','Wi-Fi available','Ping pong table','Books and reading material']],
   ['Parking',['Free parking on premises','Free street parking']],
   ['Home safety',['Smoke alarm','Fire extinguisher','First aid kit','Exterior security cameras on the property (back yard)']],
   ['Services',['Breakfast is provided','Self check-in','Building staff: someone is available 24 hours a day to let guests in']]
@@ -535,7 +535,7 @@ const AMEN=[
 const MEALS=[
   {id:'sat-bf',when:'Saturday 5 Dec, 10 AM',t:'Breakfast',b:'Eggs, Costco buns, butter, jam and spreads.'},
   {id:'sat-lunch',when:'Saturday 5 Dec, midday',t:'Lunch',b:'Order in, or cook in the first-floor kitchen, depending on interest.'},
-  {id:'sat-tea',when:'Saturday 5 Dec, 4 PM',t:'1 mtr tea and snacks',b:'Tea powder and chaaya pathram are on the Bring list.'},
+  {id:'sat-tea',when:'Saturday 5 Dec, 4 PM',t:'1 mtr tea and snacks',b:'Tea powder and chaaya pathram are on the What to bring? page.'},
   {id:'sat-dinner',when:'Saturday 5 Dec, 8 PM',t:'Anniversary dinner',b:'Hot dinner delivered from Melbourne. Order for 32 people: 27 adults and 5 kids.'},
   {id:'sun-bf',when:'Sunday 6 Dec, wake up at will',t:'Breakfast',b:'Bread, eggs, butter, jam, bananas.'}
 ];
@@ -686,7 +686,9 @@ function askFamily(cb){
 }
 function needMe(fn){if(me)fn();else askFamily(fn)}
 function claim(i){needMe(()=>patch('bring',i.id,{who:me}).then(()=>toast('Claimed. Thank you!')).catch(()=>toast('Could not claim')))}
-const EVERYONE=['Towels','A spare toilet roll','Enough clothes for two nights','A small fan'];
+const EVERYONE=['Towels','A spare toilet roll','Enough clothes for two nights','A small fan','Trail walking shoes for the Saturday walk'];
+const packGet=()=>{try{return JSON.parse(lsGet('tw-pack')||'{}')}catch(e){return{}}};
+const packSet=o=>lsSet('tw-pack',JSON.stringify(o));
 const mineItems=()=>S.bring.filter(i=>+i.who===me).sort((a,b)=>(a.ts||0)-(b.ts||0));
 const mineMeals=()=>MEALS.filter(m=>+((S.meals[m.id]||{}).owner)===me);
 function summaryText(){
@@ -702,42 +704,59 @@ async function copySummary(){
   try{await navigator.clipboard.writeText(t);toast('Summary copied. Paste it into WhatsApp.')}
   catch(e){openSheet({title:'Copy this text',saveLabel:'Done',done:null,fields:[{key:'t',label:'Summary',type:'textarea',rows:10,value:t}],onSave:()=>{}});setTimeout(()=>{const x=document.getElementById('f-t');if(x){x.focus();x.select()}},60)}
 }
+function everyoneCard(){
+  const st=packGet(),n=EVERYONE.filter(x=>st[x]).length;
+  return h('div',{class:'card'},
+    h('div',{class:'sec-h'},h('h2',null,'Everyone brings'),h('span',{class:'muted num'},n+' of '+EVERYONE.length+' packed')),
+    EVERYONE.map(x=>{
+      const cb=h('input',{type:'checkbox','aria-label':'Packed: '+x});cb.checked=!!st[x];
+      cb.onchange=()=>{const o=packGet();if(cb.checked)o[x]=1;else delete o[x];packSet(o);renderMine()};
+      return h('label',{class:'mrow'+(st[x]?' done':'')},cb,h('span',null,h('b',null,x)));
+    }));
+}
 function renderMine(){
   const box=$('mineBox');box.replaceChildren();
   box.append(h('div',{class:'sec-h'},h('h2',{style:'font-size:2rem'},'My trip'),me?h('button',{class:'btn pri',type:'button',onclick:copySummary},'Copy summary'):null));
-  if(!me){box.append(h('div',{class:'card'},h('p',null,'Pick your family to see what you are bringing, your meals and your arrival time.'),h('div',{class:'btns'},h('button',{class:'btn pri',type:'button',onclick:()=>askFamily(()=>{})},'Pick your family'))))}
+  if(!me)box.append(h('div',{class:'card'},h('p',null,'Pick your family to see what you are bringing, your meals and your arrival time.'),h('div',{class:'btns'},h('button',{class:'btn pri',type:'button',onclick:()=>askFamily(()=>{})},'Pick your family'))));
   else box.append(h('p',{class:'who',style:'font-size:1.1rem'},badge(me),FB[me].name));
-  box.append(h('div',{class:'card'},h('h2',null,'Everyone brings'),h('p',{class:'tip'},'Friday dinner: have it on the way, then come.'),h('ul',{class:'ul'},EVERYONE.map(x=>h('li',null,x)))));
-  if(!me)return;
-  if(!db||!L.bring){box.append(loadingOrEmpty('bring',''));return}
-  const it=mineItems(),pk=it.filter(i=>i.packed).length;
-  box.append(h('div',{class:'card'},
-    h('div',{class:'sec-h'},h('h2',null,"What I'm bringing"),h('span',{class:'muted num'},it.length?pk+' of '+it.length+' packed':'')),
-    it.length?it.map(i=>{
-      const cb=h('input',{type:'checkbox','aria-label':'Packed: '+i.what,class:'w'});cb.checked=!!i.packed;
-      cb.onchange=()=>{const v=cb.checked;patch('bring',i.id,{packed:v}).catch(()=>{toast('Could not update');cb.checked=!v})};
-      const sub=[i.qty&&('Qty: '+i.qty),Number(i.cost)>0&&('Cost: '+fmt(Number(i.cost))),i.notes].filter(Boolean).join(' · ');
-      return h('label',{class:'mrow'+(i.packed?' done':'')},cb,h('span',null,h('b',null,i.what),sub&&h('small',null,sub)));
-    }):h('div',{class:'empty'},'Nothing yet. Open the Bring tab and tap "I\'ll bring" on what you will carry.'),
-    h('div',{class:'btns'},h('a',{class:'btn',href:'#bring'},'Open Bring'))));
-  const ml=mineMeals();
-  if(ml.length)box.append(h('div',{class:'card'},h('h2',null,'Meals I am handling'),ml.map(m=>{const d=S.meals[m.id]||{};return h('div',{class:'mrow',style:'cursor:default'},h('span',null,h('b',null,m.t),h('small',null,m.when+(d.menu?': '+d.menu:''))))})));
   const e=S.eta[me]||{};
-  box.append(h('div',{class:'card'},h('h2',null,'My arrival'),h('p',null,e.plan||h('span',{class:'muted'},'Not added yet')),h('div',{class:'btns'},h('button',{class:'btn sm w',type:'button',onclick:()=>editEta(me)},e.plan?'Edit':'Add time'))));
+  box.append(h('div',{class:'card'},h('h2',null,'Before you arrive'),h('p',null,'Have dinner on the way, then come.'),
+    me?h('p',null,h('b',null,'My arrival: '),e.plan||h('span',{class:'muted'},'not added yet')):null,
+    me?h('div',{class:'btns'},h('button',{class:'btn sm w',type:'button',onclick:()=>editEta(me)},e.plan?'Edit arrival time':'Add arrival time')):null));
+  if(me){
+    if(!db||!L.bring)box.append(h('div',{class:'card'},h('h2',null,"What I'm bringing"),loadingOrEmpty('bring','')));
+    else{
+      const it=mineItems(),pk=it.filter(i=>i.packed).length;
+      box.append(h('div',{class:'card'},
+        h('div',{class:'sec-h'},h('h2',null,"What I'm bringing"),h('span',{class:'muted num'},it.length?pk+' of '+it.length+' packed':'')),
+        it.length?it.map(i=>{
+          const cb=h('input',{type:'checkbox','aria-label':'Packed: '+i.what,class:'w'});cb.checked=!!i.packed;
+          cb.onchange=()=>{const v=cb.checked;patch('bring',i.id,{packed:v}).catch(()=>{toast('Could not update');cb.checked=!v})};
+          const sub=[i.qty&&('Qty: '+i.qty),Number(i.cost)>0&&('Cost: '+fmt(Number(i.cost))),i.notes].filter(Boolean).join(' · ');
+          return h('label',{class:'mrow'+(i.packed?' done':'')},cb,h('span',null,h('b',null,i.what),sub&&h('small',null,sub)));
+        }):h('div',{class:'empty'},'Nothing yet. Open What to bring? and tap "I\'ll bring" on what you will carry.'),
+        h('div',{class:'btns'},h('a',{class:'btn',href:'#bring'},'Open What to bring?'))));
+    }
+  }
+  box.append(everyoneCard());
+  if(me){
+    const ml=mineMeals();
+    if(ml.length)box.append(h('div',{class:'card'},h('h2',null,'Meals I am handling'),ml.map(m=>{const d=S.meals[m.id]||{};return h('div',{class:'mrow',style:'cursor:default'},h('span',null,h('b',null,m.t),h('small',null,m.when+(d.menu?': '+d.menu:''))))})));
+  }
 }
 function showWelcome(){
-  const steps=['Pick your family. We use it to show who claimed and who paid.','Tap "I\'ll bring" on the Bring tab for what you will carry.','Add your arrival time on the Route tab.','Add costs on the Expenses tab as you pay.','Then open My trip to see your list.'];
+  const steps=['Pick your family. We use it to show who claimed and who paid.','Tap "I\'ll bring" on the What to bring? page for what you will carry.','Add your arrival time on the Route tab.','Add costs on the Expenses tab as you pay.','Then open My trip to see your list.'];
   openSheet({title:'Welcome, TrailWalkers',saveLabel:'Get started',cancelLabel:'Look around first',done:null,
     intro:h('div',{class:'how'},h('p',null,'Five years on the trail. This page keeps the plan, the packing list and the costs in one place.'),h('ol',{class:'steps'},steps.map(t=>h('li',null,h('span',null,t)))),h('p',{class:'muted'},'Use the menu button at the top left to move between pages. You can open this guide again from the menu under Help.')),
     fields:[{key:'fam',label:'Which family are you?',type:'select',options:famOpts('Choose later'),value:me||0}],
-    onSave:v=>{const n=parseInt(v.fam,10)||0;if(n){setMe(n);location.hash='#bring'}}});
+    onSave:v=>{const n=parseInt(v.fam,10)||0;if(n){setMe(n);location.hash='#trip'}}});
 }
 function renderOverview(){
   const open=S.bring.filter(i=>!(+i.who>0)).length;
   $('ovBring').textContent=db&&L.bring?(S.bring.length?`${open} of ${S.bring.length} still unclaimed`:'Nothing listed yet'):'Open the list';
   const X=allExp(),t=compute(X),ready=db&&L.exp&&L.bring;
   $('ovMoney').textContent=ready?fmt(t.total):'Open the tracker';
-  $('ovMoneySub').textContent=ready&&X.length?`${X.length} expense${X.length>1?'s':''} so far, including costed Bring items. Tap to add or settle up.`:'Add what you paid for. Settle up at the end.';
+  $('ovMoneySub').textContent=ready&&X.length?`${X.length} expense${X.length>1?'s':''} so far, including costed items. Tap to add or settle up.`:'Add what you paid for. Settle up at the end.';
 }
 
 function renderPlan(){
@@ -927,7 +946,7 @@ function renderMoney(){
     const sp=Array.isArray(e.split)&&e.split.length?(e.split.length+' of 9 families'):'All 9 families';
     list.append(h('button',{class:'exp',type:'button',onclick:()=>{if(ro)return;needMe(()=>{if(e.fromItem){const it=S.bring.find(x=>x.id===e.id);if(it)editItem(it)}else editExp(e)})}},
       h('span',{class:'w1'},e.what),h('span',{class:'amt num'},fmt(Number(e.amount))),
-      h('span',{class:'m'},h('span',{class:'pill'},e.cat||'Other'),e.fromItem&&h('span',{class:'pill ok'},'From Bring list'),h('span',{class:'by'},'Paid by',who(e.paidBy)),h('span',null,sp),e.notes&&h('span',null,e.notes))));
+      h('span',{class:'m'},h('span',{class:'pill'},e.cat||'Other'),e.fromItem&&h('span',{class:'pill ok'},'From What to bring?'),h('span',{class:'by'},'Paid by',who(e.paidBy)),h('span',null,sp),e.notes&&h('span',null,e.notes))));
   });
 }
 function editExp(e){
