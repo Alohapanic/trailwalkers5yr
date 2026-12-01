@@ -13,8 +13,8 @@
   --gold:#d6a210; --gold-text:#7a5a00; --pink:#bf4f7c; --on-pink:#fff;
   --btn-bg:#1d2a2e; --btn-fg:#f3f7f6; --ok:#2b7a58; --info:#2b62a8; --warn:#a9520f; --danger:#a63636;
   --c-food:#b25712; --c-kit:#2f67b8; --c-ann:#b84574; --c-misc:#2d7655;
-  --f1:#d6a210; --f1fg:#2b2100; --f2:#2e6db4; --f3:#3a8061; --f4:#b85f1f; --f5:#bd4f7b; --f6:#6b4ba6; --f7:#c0403a; --f8:#207a83; --f9:#7a5238;
-  --f2fg:#fff; --f3fg:#fff; --f4fg:#fff; --f5fg:#fff; --f6fg:#fff; --f7fg:#fff; --f8fg:#fff; --f9fg:#fff;
+  --f1:#d6a210; --f1fg:#2b2100; --f2:#2e6db4; --f3:#3a8061; --f4:#b85f1f; --f5:#bd4f7b; --f6:#6b4ba6; --f7:#c0403a; --f8:#207a83; --f9:#7a5238; --f10:#6b7a14;
+  --f2fg:#fff; --f3fg:#fff; --f4fg:#fff; --f5fg:#fff; --f6fg:#fff; --f7fg:#fff; --f8fg:#fff; --f9fg:#fff; --f10fg:#fff;
   --display:'Barlow Condensed','Noto Sans Malayalam','Arial Narrow',system-ui,sans-serif;
   --body:'Barlow','Noto Sans Malayalam',system-ui,-apple-system,'Segoe UI',sans-serif;
 }
@@ -335,8 +335,8 @@ tfoot td{font-weight:700;border-top:2px solid var(--line)}
 
     <div class="sec">
       <div class="tiles">
-        <div class="tile t1"><div class="label">Families</div><div class="v num" data-n="families">9</div></div>
-        <div class="tile t2"><div class="label">Adults</div><div class="v num" data-n="adults">27</div></div>
+        <div class="tile t1"><div class="label">Families</div><div class="v num" data-n="families">10</div></div>
+        <div class="tile t2"><div class="label">Adults</div><div class="v num" data-n="adults">29</div></div>
         <div class="tile t3"><div class="label">Kids under 12</div><div class="v num" data-n="kids">4</div></div>
         <div class="tile t4"><div class="label">Nights</div><div class="v num">2</div></div>
       </div>
@@ -348,7 +348,7 @@ tfoot td{font-weight:700;border-top:2px solid var(--line)}
       <div class="card">
         <div class="label">Good to know</div>
         <p class="tip">Friday: have dinner on the way, then come. The host has confirmed a kitchen is available for us on the first floor.</p>
-        <p class="tip"><span>Saturday dinner is delivered from Melbourne, so we need a head count of <span data-n="people">31</span>.</span></p>
+        <p class="tip"><span>Saturday dinner is delivered from Melbourne, so we need a head count of <span data-n="people">33</span>.</span></p>
         <p class="tip">Bedtime is 10 PM both nights. No two people from the same family in one room.</p>
       </div>
     </div>
@@ -415,18 +415,18 @@ tfoot td{font-weight:700;border-top:2px solid var(--line)}
   <!-- PEOPLE -->
   <section id="v-people" class="view">
     <div class="tiles">
-      <div class="tile t1"><div class="label">Families</div><div class="v num" data-n="families">9</div></div>
-      <div class="tile t2"><div class="label">Adults</div><div class="v num" data-n="adults">27</div></div>
+      <div class="tile t1"><div class="label">Families</div><div class="v num" data-n="families">10</div></div>
+      <div class="tile t2"><div class="label">Adults</div><div class="v num" data-n="adults">29</div></div>
       <div class="tile t3"><div class="label">Kids under 12</div><div class="v num" data-n="kids">4</div></div>
-      <div class="tile t4"><div class="label">Total people</div><div class="v num" data-n="people">31</div></div>
+      <div class="tile t4"><div class="label">Total people</div><div class="v num" data-n="people">33</div></div>
     </div>
     <div class="card"><div class="tbl" id="peopleBox"></div></div>
-    <p class="muted">All nine families are confirmed.</p>
+    <p class="muted">All ten families are confirmed.</p>
   </section>
 
   <!-- FOOD -->
   <section id="v-food" class="view">
-    <div class="sec-h"><h2 style="font-size:2rem">Food plan</h2><span class="muted">Order for <span data-n="people">31</span>: <span data-n="adults">27</span> adults and <span data-n="kids">4</span> kids</span></div>
+    <div class="sec-h"><h2 style="font-size:2rem">Food plan</h2><span class="muted">Order for <span data-n="people">33</span>: <span data-n="adults">29</span> adults and <span data-n="kids">4</span> kids</span></div>
     <p class="muted">Friday dinner: have it on the way, then come.</p>
     <div class="grid" id="mealBox"></div>
   </section>
@@ -479,7 +479,8 @@ const FS={
 const FAM=[
   {n:1,name:'Binoy & Manju',a:2,k:0},{n:2,name:'Binu & Tiji',a:3,k:0},{n:3,name:'Nikhil & Anu',a:3,k:1},
   {n:4,name:'Pramode & Manju',a:3,k:1},{n:5,name:'Praveen & Soumya',a:3,k:0},{n:6,name:'Rajesh & Parvathy',a:4,k:0},
-  {n:7,name:'Roy & Susan',a:3,k:0},{n:8,name:'Jibin & Deepthy',a:3,k:1},{n:9,name:'Sree & Priya',a:3,k:1}
+  {n:7,name:'Roy & Susan',a:3,k:0},{n:8,name:'Jibin & Deepthy',a:3,k:1},{n:9,name:'Sree & Priya',a:3,k:1},
+  {n:10,name:'Rajiv & Anitha',a:2,k:0}
 ];
 const FB={};FAM.forEach(f=>FB[f.n]=f);
 const TOT={families:FAM.length,adults:FAM.reduce((t,f)=>t+f.a,0),kids:FAM.reduce((t,f)=>t+f.k,0)};TOT.people=TOT.adults+TOT.kids;
@@ -989,8 +990,9 @@ function renderAll(){renderOverview();renderRoute();renderFood();renderBring();r
 /* ---------- hero extras ---------- */
 function drawTrail(){
   let g='';
-  for(let i=0;i<9;i++){
-    const x=24+i*39,u=(x-180)/180,y=58-10*(1-u*u),c=`var(--f${i+1})`,up=i%3===1||i%4===2;
+  const nf=FAM.length;
+  for(let i=0;i<nf;i++){
+    const x=Math.round(20+i*320/(nf-1)),u=(x-180)/180,y=58-10*(1-u*u),c=`var(--f${i+1})`,up=i%3===1||i%4===2;
     const arms=up?`M${x} ${y-17}L${x-6} ${y-25}M${x} ${y-17}L${x+6} ${y-25}`:`M${x} ${y-17}L${x-6} ${y-10}M${x} ${y-17}L${x+6} ${y-10}`;
     g+=`<g style="stroke:${c};fill:none;stroke-width:2.6;stroke-linecap:round"><circle cx="${x}" cy="${y-23}" r="3.6" style="fill:${c};stroke:none"/><path d="M${x} ${y-19}L${x} ${y-9}M${x} ${y-9}L${x-5} ${y}M${x} ${y-9}L${x+5} ${y}${arms}"/></g>`;
   }
