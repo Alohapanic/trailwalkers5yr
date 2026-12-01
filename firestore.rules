@@ -1,0 +1,50 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function s(d, k, n) { return !(k in d) || (d[k] is string && d[k].size() <= n); }
+    function n(d, k, lo, hi) { return !(k in d) || (d[k] is number && d[k] >= lo && d[k] <= hi); }
+
+    match /bring/{id} {
+      allow read: if true;
+      allow delete: if true;
+      allow create, update: if request.resource.data.keys().hasOnly(['what','cat','who','qty','cost','notes','packed','ts'])
+        && request.resource.data.what is string
+        && request.resource.data.what.size() > 0 && request.resource.data.what.size() <= 120
+        && request.resource.data.cat in ['food','kit','ann','misc']
+        && n(request.resource.data,'who',0,10) && n(request.resource.data,'cost',0,10000)
+        && s(request.resource.data,'qty',40) && s(request.resource.data,'notes',200)
+        && (!('packed' in request.resource.data) || request.resource.data.packed is bool);
+    }
+    match /expenses/{id} {
+      allow read: if true;
+      allow delete: if true;
+      allow create, update: if request.resource.data.keys().hasOnly(['what','amount','paidBy','cat','split','notes','ts'])
+        && request.resource.data.what is string
+        && request.resource.data.what.size() > 0 && request.resource.data.what.size() <= 120
+        && request.resource.data.amount is number
+        && request.resource.data.amount > 0 && request.resource.data.amount <= 20000
+        && request.resource.data.paidBy is number
+        && request.resource.data.paidBy >= 1 && request.resource.data.paidBy <= 10
+        && s(request.resource.data,'cat',40) && s(request.resource.data,'notes',200)
+        && (request.resource.data.split == 'all'
+            || (request.resource.data.split is list && request.resource.data.split.size() <= 10));
+    }
+    match /meals/{id} {
+      allow read: if true;
+      allow create, update: if request.resource.data.keys().hasOnly(['owner','menu','note'])
+        && n(request.resource.data,'owner',0,10)
+        && s(request.resource.data,'menu',200) && s(request.resource.data,'note',300);
+    }
+    match /eta/{id} {
+      allow read: if true;
+      allow create, update: if request.resource.data.keys().hasOnly(['plan','seats'])
+        && s(request.resource.data,'plan',200) && n(request.resource.data,'seats',0,10);
+    }
+    match /settings/{id} {
+      allow read: if true;
+      allow create, update: if id == 'split'
+        && request.resource.data.keys().hasOnly(['mode'])
+        && request.resource.data.mode in ['family','head'];
+    }
+  }
+}

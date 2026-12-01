@@ -1,0 +1,14 @@
+{
+  "name": "trailwalkers-tests",
+  "private": true,
+  "description": "End-to-end tests for index.html against the Firestore emulator using the real firestore.rules",
+  "scripts": {
+    "build": "cp ../firestore.rules firestore.rules.copy && esbuild entry.js --bundle --format=esm --platform=browser --minify --outfile=fb.js",
+    "test": "npm run build && firebase emulators:exec --only firestore --project demo-tw \"node run.js\""
+  },
+  "devDependencies": {
+    "esbuild": "^0.24.0",
+    "firebase": "10.14.1",
+    "firebase-tools": "13.29.1"
+  }
+}
