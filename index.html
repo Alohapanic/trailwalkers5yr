@@ -335,9 +335,9 @@ tfoot td{font-weight:700;border-top:2px solid var(--line)}
 
     <div class="sec">
       <div class="tiles">
-        <div class="tile t1"><div class="label">Families</div><div class="v num">9</div></div>
-        <div class="tile t2"><div class="label">Adults</div><div class="v num">27</div></div>
-        <div class="tile t3"><div class="label">Kids under 12</div><div class="v num">5</div></div>
+        <div class="tile t1"><div class="label">Families</div><div class="v num" data-n="families">9</div></div>
+        <div class="tile t2"><div class="label">Adults</div><div class="v num" data-n="adults">27</div></div>
+        <div class="tile t3"><div class="label">Kids under 12</div><div class="v num" data-n="kids">4</div></div>
         <div class="tile t4"><div class="label">Nights</div><div class="v num">2</div></div>
       </div>
     </div>
@@ -348,7 +348,7 @@ tfoot td{font-weight:700;border-top:2px solid var(--line)}
       <div class="card">
         <div class="label">Good to know</div>
         <p class="tip">Friday: have dinner on the way, then come. The host has confirmed a kitchen is available for us on the first floor.</p>
-        <p class="tip">Saturday dinner is delivered from Melbourne, so we need a head count of 32.</p>
+        <p class="tip"><span>Saturday dinner is delivered from Melbourne, so we need a head count of <span data-n="people">31</span>.</span></p>
         <p class="tip">Bedtime is 10 PM both nights. No two people from the same family in one room.</p>
       </div>
     </div>
@@ -415,10 +415,10 @@ tfoot td{font-weight:700;border-top:2px solid var(--line)}
   <!-- PEOPLE -->
   <section id="v-people" class="view">
     <div class="tiles">
-      <div class="tile t1"><div class="label">Families</div><div class="v num">9</div></div>
-      <div class="tile t2"><div class="label">Adults</div><div class="v num">27</div></div>
-      <div class="tile t3"><div class="label">Kids under 12</div><div class="v num">5</div></div>
-      <div class="tile t4"><div class="label">Total people</div><div class="v num">32</div></div>
+      <div class="tile t1"><div class="label">Families</div><div class="v num" data-n="families">9</div></div>
+      <div class="tile t2"><div class="label">Adults</div><div class="v num" data-n="adults">27</div></div>
+      <div class="tile t3"><div class="label">Kids under 12</div><div class="v num" data-n="kids">4</div></div>
+      <div class="tile t4"><div class="label">Total people</div><div class="v num" data-n="people">31</div></div>
     </div>
     <div class="card"><div class="tbl" id="peopleBox"></div></div>
     <p class="muted">All nine families are confirmed.</p>
@@ -426,7 +426,7 @@ tfoot td{font-weight:700;border-top:2px solid var(--line)}
 
   <!-- FOOD -->
   <section id="v-food" class="view">
-    <div class="sec-h"><h2 style="font-size:2rem">Food plan</h2><span class="muted">Order for 32: 27 adults and 5 kids</span></div>
+    <div class="sec-h"><h2 style="font-size:2rem">Food plan</h2><span class="muted">Order for <span data-n="people">31</span>: <span data-n="adults">27</span> adults and <span data-n="kids">4</span> kids</span></div>
     <p class="muted">Friday dinner: have it on the way, then come.</p>
     <div class="grid" id="mealBox"></div>
   </section>
@@ -478,10 +478,11 @@ const FS={
 
 const FAM=[
   {n:1,name:'Binoy & Manju',a:2,k:0},{n:2,name:'Binu & Tiji',a:3,k:0},{n:3,name:'Nikhil & Anu',a:3,k:1},
-  {n:4,name:'Pramode & Manju',a:3,k:1},{n:5,name:'Praveen & Soumya',a:3,k:1},{n:6,name:'Rajesh & Parvathy',a:4,k:0},
+  {n:4,name:'Pramode & Manju',a:3,k:1},{n:5,name:'Praveen & Soumya',a:3,k:0},{n:6,name:'Rajesh & Parvathy',a:4,k:0},
   {n:7,name:'Roy & Susan',a:3,k:0},{n:8,name:'Jibin & Deepthy',a:3,k:1},{n:9,name:'Sree & Priya',a:3,k:1}
 ];
 const FB={};FAM.forEach(f=>FB[f.n]=f);
+const TOT={families:FAM.length,adults:FAM.reduce((t,f)=>t+f.a,0),kids:FAM.reduce((t,f)=>t+f.k,0)};TOT.people=TOT.adults+TOT.kids;
 const CATS=[{k:'food',t:'Food and Drinks',c:'--c-food'},{k:'kit',t:'Kitchen and BBQ Gear',c:'--c-kit'},{k:'ann',t:'Anniversary and Entertainment',c:'--c-ann'},{k:'misc',t:'Miscellaneous',c:'--c-misc'}];
 const XCATS=['Food and drinks','Dinner delivery','Accommodation','Fuel and transport','Kitchen and BBQ','Anniversary','Other'];
 const ICONS={
@@ -496,7 +497,7 @@ const ICONS={
  bring:'<path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 016 0v2"/>',
  money:'<circle cx="12" cy="12" r="9"/><path d="M14.5 9.2c-.6-.8-1.5-1.2-2.5-1.2-1.4 0-2.5.7-2.5 1.8 0 2.7 5 1.4 5 4.2 0 1.1-1.1 1.8-2.5 1.8-1.1 0-2.1-.5-2.7-1.4M12 6v2M12 16v2"/>'
 };
-const JUMP=[['mine','Your list, ready to copy'],['plan','Friday to Sunday, hour by hour'],['route','Maps and arrival times'],['house','What the place offers'],['people','9 families, 32 people'],['food','Who handles each meal'],['bring','Claim what you will carry'],['money','Add costs, settle up']];
+const JUMP=[['mine','Your list, ready to copy'],['plan','Friday to Sunday, hour by hour'],['route','Maps and arrival times'],['house','What the place offers'],['people',`${TOT.families} families, ${TOT.people} people`],['food','Who handles each meal'],['bring','Claim what you will carry'],['money','Add costs, settle up']];
 const TABS=[['mine','My trip'],['trip','Overview'],['plan','What are we doing?'],['route','Route'],['house','The house'],['people','Who is coming?'],['food','Food'],['bring','What to bring?'],['money','Expenses']];
 const SCHEDULE=[
   {d:'Friday 4 Dec',s:'Arrival',items:[
@@ -537,7 +538,7 @@ const MEALS=[
   {id:'sat-bf',when:'Saturday 5 Dec, 10 AM',t:'Breakfast',b:'Eggs, Costco buns, butter, jam and spreads.'},
   {id:'sat-lunch',when:'Saturday 5 Dec, midday',t:'Lunch',b:'Order in, or cook in the first-floor kitchen, depending on interest.'},
   {id:'sat-tea',when:'Saturday 5 Dec, 4 PM',t:'1 mtr tea and snacks',b:'Tea powder and chaaya pathram are on the What to bring? page.'},
-  {id:'sat-dinner',when:'Saturday 5 Dec, 8 PM',t:'Anniversary dinner',b:'Hot dinner delivered from Melbourne. Order for 32 people: 27 adults and 5 kids.'},
+  {id:'sat-dinner',when:'Saturday 5 Dec, 8 PM',t:'Anniversary dinner',b:`Hot dinner delivered from Melbourne. Order for ${TOT.people} people: ${TOT.adults} adults and ${TOT.kids} kids.`},
   {id:'sun-bf',when:'Sunday 6 Dec, wake up at will',t:'Breakfast',b:'Bread, eggs, butter, jam, bananas.'}
 ];
 
@@ -833,7 +834,7 @@ function renderPeople(){
   $('peopleBox').replaceChildren(h('table',null,
     h('thead',null,h('tr',null,h('th',null,'Family'),h('th',{class:'r'},'Adults'),h('th',{class:'r'},'Kids <12'))),
     h('tbody',null,rows),
-    h('tfoot',null,h('tr',null,h('td',null,'Total'),h('td',{class:'r num'},27),h('td',{class:'r num'},5)))
+    h('tfoot',null,h('tr',null,h('td',null,'Total'),h('td',{class:'r num'},TOT.adults),h('td',{class:'r num'},TOT.kids)))
   ));
 }
 
@@ -944,7 +945,7 @@ function renderMoney(){
   if(!db||!L.exp||!L.bring){list.append(loadingOrEmpty(L.exp?'bring':'exp',''));return}
   if(!X.length){list.append(h('div',{class:'empty'},'No expenses yet. Tap "Add expense" when you pay for something, like the Costco run or the Saturday dinner.'));return}
   [...X].sort((a,b)=>(b.ts||0)-(a.ts||0)).forEach(e=>{
-    const sp=Array.isArray(e.split)&&e.split.length?(e.split.length+' of 9 families'):'All 9 families';
+    const sp=Array.isArray(e.split)&&e.split.length?(e.split.length+' of '+TOT.families+' families'):'All '+TOT.families+' families';
     list.append(h('button',{class:'exp',type:'button',onclick:()=>{if(ro)return;needMe(()=>{if(e.fromItem){const it=S.bring.find(x=>x.id===e.id);if(it)editItem(it)}else editExp(e)})}},
       h('span',{class:'w1'},e.what),h('span',{class:'amt num'},fmt(Number(e.amount))),
       h('span',{class:'m'},h('span',{class:'pill'},e.cat||'Other'),e.fromItem&&h('span',{class:'pill ok'},'From What to bring?'),h('span',{class:'by'},'Paid by',who(e.paidBy)),h('span',null,sp),e.notes&&h('span',null,e.notes))));
@@ -1026,7 +1027,8 @@ function init(){
   $('addExp').onclick=()=>needMe(()=>editExp(null));
   const setFilter=f=>{bringFilter=f;$('bringFilter').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.f===f));renderBring()};
   $('bringFilter').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const f=b.dataset.f;if(f==='mine'&&!me){askFamily(()=>setFilter('mine'));return}setFilter(f)});
-  drawTrail();countdown();renderPlan();renderPeople();renderHouse();renderAll();
+  drawTrail();countdown();document.querySelectorAll('[data-n]').forEach(e=>{e.textContent=TOT[e.dataset.n]});
+  renderPlan();renderPeople();renderHouse();renderAll();
   if(!lsGet('tw-welcomed')){lsSet('tw-welcomed','1');setTimeout(showWelcome,500)}
   window.addEventListener('hashchange',show);show();
 }
