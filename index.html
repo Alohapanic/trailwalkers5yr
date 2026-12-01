@@ -11,7 +11,7 @@
 :root{
   --bg:#dce5e3; --surface:#f3f7f6; --surface2:#e6edec; --ink:#1d2a2e; --muted:#566a6e; --line:#c3d0cd;
   --gold:#d6a210; --gold-text:#7a5a00; --pink:#bf4f7c; --on-pink:#fff;
-  --btn-bg:#1d2a2e; --btn-fg:#f3f7f6; --ok:#2b7a58; --warn:#a9520f; --danger:#a63636;
+  --btn-bg:#1d2a2e; --btn-fg:#f3f7f6; --ok:#2b7a58; --info:#2b62a8; --warn:#a9520f; --danger:#a63636;
   --c-food:#b25712; --c-kit:#2f67b8; --c-ann:#b84574; --c-misc:#2d7655;
   --f1:#d6a210; --f1fg:#2b2100; --f2:#2e6db4; --f3:#3a8061; --f4:#b85f1f; --f5:#bd4f7b; --f6:#6b4ba6; --f7:#c0403a; --f8:#207a83; --f9:#7a5238;
   --f2fg:#fff; --f3fg:#fff; --f4fg:#fff; --f5fg:#fff; --f6fg:#fff; --f7fg:#fff; --f8fg:#fff; --f9fg:#fff;
@@ -21,12 +21,12 @@
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#111a1c; --surface:#1a2427; --surface2:#222f33; --ink:#e8f0ee; --muted:#9db1b4; --line:#2e4044;
   --gold:#e8b72c; --gold-text:#efc455; --pink:#d9739a; --on-pink:#1b0a12;
-  --btn-bg:#e8f0ee; --btn-fg:#111a1c; --ok:#63c79b; --warn:#f0a064; --danger:#f08a8a; color-scheme:dark;
+  --btn-bg:#e8f0ee; --btn-fg:#111a1c; --ok:#63c79b; --info:#7db2f0; --warn:#f0a064; --danger:#f08a8a; color-scheme:dark;
 }}
 :root[data-theme="dark"]{
   --bg:#111a1c; --surface:#1a2427; --surface2:#222f33; --ink:#e8f0ee; --muted:#9db1b4; --line:#2e4044;
   --gold:#e8b72c; --gold-text:#efc455; --pink:#d9739a; --on-pink:#1b0a12;
-  --btn-bg:#e8f0ee; --btn-fg:#111a1c; --ok:#63c79b; --warn:#f0a064; --danger:#f08a8a; color-scheme:dark;
+  --btn-bg:#e8f0ee; --btn-fg:#111a1c; --ok:#63c79b; --info:#7db2f0; --warn:#f0a064; --danger:#f08a8a; color-scheme:dark;
 }
 *{box-sizing:border-box}
 html{color-scheme:light}body{margin:0}img{max-width:100%}[hidden]{display:none!important}
@@ -146,6 +146,7 @@ button.nav{border:0;background:transparent;width:100%;text-align:left;font-famil
 .ul li{display:flex;gap:10px;align-items:flex-start;min-width:0}
 .ul li::before{content:"";flex:none;width:.45rem;height:.8rem;margin:.18em .4rem 0 .2em;border:solid var(--ok);border-width:0 2px 2px 0;transform:rotate(45deg)}
 .ul.no li::before{content:"\00d7";width:auto;height:auto;margin:0 .45rem 0 .2rem;border:0;transform:none;color:var(--danger);font-weight:700;font-size:1.15rem;line-height:1.15}
+.ul.no li.info::before{content:"i";width:1.05rem;height:1.05rem;margin:.2em .15rem 0 .15em;border:1.5px solid var(--info);border-radius:50%;transform:none;color:var(--info);font-family:var(--body);font-size:.72rem;font-weight:700;line-height:1;display:grid;place-items:center}
 .ul small{display:block;color:var(--muted);font-size:.85rem}
 @media(max-width:699px){.jump a:last-child:nth-child(odd){grid-column:1/-1}}
 .grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
@@ -401,8 +402,8 @@ tfoot td{font-weight:700;border-top:2px solid var(--line)}
       <h2>Not available in the house</h2>
       <ul class="ul no">
         <li><span>Washing machine and dryer<small>Pack enough clothes for two nights.</small></span></li>
-        <li><span>Air conditioning<small>December can be warm. A small fan is worth bringing.</small></span></li>
-        <li><span>Essentials<small>Bring your own towels and a spare toilet roll.</small></span></li>
+        <li class="info"><span>Air conditioning<small>Info: it may get warmer on warm days.</small></span></li>
+        <li><span>Essentials<small>Bring a spare toilet roll.</small></span></li>
         <li><span>Carbon monoxide alarm<small>If you use the fireplace or heating, keep a window slightly open.</small></span></li>
       </ul>
     </div>
@@ -525,7 +526,7 @@ const AMEN=[
   ['Kitchen and dining',['Kitchen on the first floor, confirmed by the host','Refrigerator','Dishes and cutlery: plates, bowls, cups and other utensils','Wine glasses','Toaster','Dining table']],
   ['Bathroom',['Hot water','Shampoo','Conditioner','Body soap','Shower gel']],
   ['Bedroom and laundry',['Bed linen','Extra pillows and blankets','Hangers','Black-out blinds']],
-  ['Heating and fireplace',['Heating','Indoor fireplace','Fireplace screens']],
+  ['Heating and cooling',['Heating','Fans available in all rooms','Indoor fireplace','Fireplace screens']],
   ['Outdoor',['Patio or balcony','Outdoor furniture','Outdoor dining area']],
   ['Entertainment',['TV','Wi-Fi available','Ping pong table','Books and reading material']],
   ['Parking',['Free parking on premises','Free street parking']],
@@ -686,7 +687,7 @@ function askFamily(cb){
 }
 function needMe(fn){if(me)fn();else askFamily(fn)}
 function claim(i){needMe(()=>patch('bring',i.id,{who:me}).then(()=>toast('Claimed. Thank you!')).catch(()=>toast('Could not claim')))}
-const EVERYONE=['Towels','A spare toilet roll','Enough clothes for two nights','A small fan','Trail walking shoes for the Saturday walk'];
+const EVERYONE=['A spare toilet roll','Enough clothes for two nights','Trail walking shoes for the Saturday walk'];
 const packGet=()=>{try{return JSON.parse(lsGet('tw-pack')||'{}')}catch(e){return{}}};
 const packSet=o=>lsSet('tw-pack',JSON.stringify(o));
 const mineItems=()=>S.bring.filter(i=>+i.who===me).sort((a,b)=>(a.ts||0)-(b.ts||0));
