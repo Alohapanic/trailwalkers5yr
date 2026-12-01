@@ -239,6 +239,14 @@ tfoot td{font-weight:700;border-top:2px solid var(--line)}
 .item.done .tx b{text-decoration:line-through;color:var(--muted)}
 .item input[type=checkbox]{width:22px;height:22px;accent-color:var(--ok)}
 .item .act{display:flex;align-items:center;gap:8px}
+/* view-only rows have no tick box: text column + name column */
+.ro .item{grid-template-columns:minmax(0,1fr) auto}
+/* wider screens: names sit in one fixed column so they line up */
+@media(min-width:640px){
+  .item{grid-template-columns:auto minmax(0,1fr) 16rem}
+  .item .act{justify-content:space-between}
+  .ro .item{grid-template-columns:minmax(0,1fr) 16rem}
+}
 .filters{display:flex;flex-wrap:wrap;gap:8px}
 .seg{display:inline-flex;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:3px}
 .seg button{border:0;background:transparent;border-radius:999px;padding:6px 14px;font-weight:600;font-size:.9rem;color:var(--muted);cursor:pointer}

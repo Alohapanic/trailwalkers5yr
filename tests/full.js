@@ -455,6 +455,20 @@ await p.click('#meChip');await p.waitForTimeout(300);await p.selectOption('#f-fa
 ck('S16 kids link: "Who am I?" works and stays on the page',(await p.innerText('#curTitle'))==='Food'&&(await p.innerText('#meChip')).includes('Sree'));
 await p.close();
 
+// ============ S17 What to bring? rows line up on wide screens ============
+await L.clear();
+for(const [i,[w,who,q]] of [['Eggs from Costco',6,'150'],['Juice for kids',10,''],['Sat eve snacks - frozen parippuvada/pazhampori',7,'30 each'],['Napkins',0,'']].entries())await L.seed('bring','a'+i,{cat:'food',what:w,who,qty:q,notes:'',packed:false,cost:0,ts:i});
+for(const [label,q] of [['kids link','?kids'],['normal link','']]){
+  p=await mk({w:1280,h:800});await p.goto('http://localhost:5000/'+q+'#bring');await p.waitForTimeout(1500);
+  const xs=await p.evaluate(()=>[...document.querySelectorAll('.item')].map(x=>{const f=[...x.querySelector('.act').children].find(c=>c.offsetParent!==null);return[Math.round(x.querySelector('.tx').getBoundingClientRect().left),Math.round(f.getBoundingClientRect().left)]}));
+  ck(`S17 wide screen, ${label}: item names and family names each line up in one column`,xs.length===4&&new Set(xs.map(x=>x[0])).size===1&&new Set(xs.map(x=>x[1])).size===1,JSON.stringify(xs));
+  await p.close();
+}
+p=await mk({w:390});await p.goto('http://localhost:5000/?kids#bring');await p.waitForTimeout(1500);
+const kx=await p.evaluate(()=>[...document.querySelectorAll('.item .tx')].map(x=>Math.round(x.getBoundingClientRect().left)));
+ck('S17 phone, kids link: item names start at the left edge, no gap where the tick box was',new Set(kx).size===1&&kx[0]<40,JSON.stringify(kx));
+await p.close();
+
 // ============ S11 security rules, hit directly with no sign-in ============
 const put=async(path,body)=>{const r=await fetch(`${BASE}/${path}`,{method:'PATCH',headers:{'content-type':'application/json'},body:JSON.stringify({fields:Object.fromEntries(Object.entries(body).map(([k,v])=>[k,toV(v)]))})});return r.status};
 const toV=v=>v===null?{nullValue:null}:typeof v==='string'?{stringValue:v}:typeof v==='boolean'?{booleanValue:v}:typeof v==='number'?(Number.isInteger(v)?{integerValue:String(v)}:{doubleValue:v}):Array.isArray(v)?{arrayValue:{values:v.map(toV)}}:{};
