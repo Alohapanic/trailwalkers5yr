@@ -431,6 +431,30 @@ p=await mk();await go(p,'bring');
 ck('S15 normal link is unaffected: edit buttons still there',await p.locator('.item:has-text("Balloons") button:has-text("bring")').count()===1&&!(await p.locator('.ro-note:visible').count()));
 await p.close();
 
+// ============ S16 "Who am I?" keeps you on the page ============
+for(const [w,label] of [[390,'phone'],[1200,'laptop']]){
+  p=await mk({w,me:0});await go(p,'bring');
+  await p.click('#meChip');await p.waitForTimeout(400);
+  ck(`S16 ${label}: "Who am I?" opens the family picker`,(await p.locator('.sheet h2').count())===1&&(await p.innerText('.sheet h2'))==='Which family are you?');
+  await p.selectOption('#f-fam','4');await sub(p);
+  ck(`S16 ${label}: after choosing, still on What to bring?, chip shows the family`,(await p.innerText('#curTitle'))==='What to bring?'&&(await p.innerText('#meChip')).includes('Pramode')&&!(await p.evaluate(()=>document.getElementById('drawer').classList.contains('open')&&innerWidth<900)),await p.innerText('#curTitle'));
+  await p.click('#meChip');await p.waitForTimeout(300);
+  ck(`S16 ${label}: tapping it again lets you change family, pre-selected`,(await p.inputValue('#f-fam'))==='4');
+  await p.keyboard.press('Escape');await p.close();
+}
+p=await mk();await go(p,'money');await p.click('#menuBtn');await p.waitForTimeout(300);await p.click('text=How this works');await p.waitForTimeout(400);
+await p.selectOption('#f-fam','3');await sub(p);
+ck('S16 guide reopened from Help: Get started keeps you on the same page',(await p.innerText('#curTitle'))==='Expenses',await p.innerText('#curTitle'));
+await p.close();
+p=await mk({welcomed:false,me:0});await go(p,'money');await p.waitForTimeout(600);
+await p.selectOption('#f-fam','3');await sub(p);
+ck('S16 very first visit: Get started still lands on Overview',(await p.innerText('#curTitle'))==='Overview');
+await p.close();
+p=await mk({me:0});await p.goto('http://localhost:5000/?kids#food');await p.waitForTimeout(1200);
+await p.click('#meChip');await p.waitForTimeout(300);await p.selectOption('#f-fam','9');await sub(p);
+ck('S16 kids link: "Who am I?" works and stays on the page',(await p.innerText('#curTitle'))==='Food'&&(await p.innerText('#meChip')).includes('Sree'));
+await p.close();
+
 // ============ S11 security rules, hit directly with no sign-in ============
 const put=async(path,body)=>{const r=await fetch(`${BASE}/${path}`,{method:'PATCH',headers:{'content-type':'application/json'},body:JSON.stringify({fields:Object.fromEntries(Object.entries(body).map(([k,v])=>[k,toV(v)]))})});return r.status};
 const toV=v=>v===null?{nullValue:null}:typeof v==='string'?{stringValue:v}:typeof v==='boolean'?{booleanValue:v}:typeof v==='number'?(Number.isInteger(v)?{integerValue:String(v)}:{doubleValue:v}):Array.isArray(v)?{arrayValue:{values:v.map(toV)}}:{};

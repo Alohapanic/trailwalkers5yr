@@ -701,6 +701,11 @@ function askFamily(cb){
   openSheet({title:'Which family are you?',saveLabel:'Continue',done:'Thanks',fields:[{key:'fam',label:'Your family',type:'select',options:famOptsReq(),value:0,req:true,hint:'We need this before you add or change anything, so everyone can see who claimed and who paid.'}],
     onSave:v=>{setMe(parseInt(v.fam,10));if(cb)setTimeout(cb,0)}});
 }
+/* "Who am I?" button: choose or change family without leaving the page */
+function pickFamily(){
+  openSheet({title:'Which family are you?',saveLabel:'Save',done:'Family saved',fields:[{key:'fam',label:'Your family',type:'select',options:famOptsReq(),value:me||0,req:true}],
+    onSave:v=>setMe(parseInt(v.fam,10))});
+}
 function needMe(fn){if(ro){toast('This link is view only.');return}if(me)fn();else askFamily(fn)}
 function claim(i){needMe(()=>patch('bring',i.id,{who:me}).then(()=>toast('Claimed. Thank you!')).catch(()=>toast('Could not claim')))}
 const EVERYONE=['Enough clothes for two nights','Trail walking shoes for the Saturday walk'];
@@ -756,12 +761,12 @@ function renderMine(){
   box.append(everyoneCard());
   
 }
-function showWelcome(){
+function showWelcome(first){
   const steps=['Pick your family. We use it to show who claimed and who paid.','Tap "I\'ll bring" on the What to bring? page for what you will carry.','Add your arrival time on the Route tab.','Add costs on the Expenses tab as you pay.','Then open My trip to see your list.'];
   openSheet({title:'Welcome, TrailWalkers',saveLabel:'Get started',cancelLabel:'Look around first',done:null,
     intro:h('div',{class:'how'},h('p',null,'Five years on the trail. This page keeps the plan, the packing list and the costs in one place.'),h('ol',{class:'steps'},steps.map(t=>h('li',null,h('span',null,t)))),h('p',{class:'muted'},'Use the menu button at the top left to move between pages. You can open this guide again from the menu under Help.')),
     fields:[{key:'fam',label:'Which family are you?',type:'select',options:famOpts('Choose later'),value:me||0}],
-    onSave:v=>{const n=parseInt(v.fam,10)||0;if(n){setMe(n);location.hash='#trip'}}});
+    onSave:v=>{const n=parseInt(v.fam,10)||0;if(n){setMe(n);if(first)location.hash='#trip'}}});
 }
 function renderOverview(){
   const open=S.bring.filter(i=>!(+i.who>0)).length;
@@ -1012,7 +1017,7 @@ function show(){
 }
 function init(){
   buildNav();
-  $('menuBtn').onclick=openDrawer;$('meChip').onclick=openDrawer;$('closeBtn').onclick=closeDrawer;$('scrim').onclick=closeDrawer;
+  $('menuBtn').onclick=openDrawer;$('meChip').onclick=pickFamily;$('closeBtn').onclick=closeDrawer;$('scrim').onclick=closeDrawer;
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('drawer').classList.contains('open'))closeDrawer()});
   window.addEventListener('resize',syncDrawer);syncDrawer();
   const sel=$('meSel');
@@ -1026,7 +1031,7 @@ function init(){
   if(ro)document.body.classList.add('ro');
   drawTrail();countdown();document.querySelectorAll('[data-n]').forEach(e=>{e.textContent=TOT[e.dataset.n]});
   renderPlan();renderPeople();renderHouse();renderAll();
-  if(!ro&&!lsGet('tw-welcomed')){lsSet('tw-welcomed','1');setTimeout(showWelcome,500)}
+  if(!ro&&!lsGet('tw-welcomed')){lsSet('tw-welcomed','1');setTimeout(()=>showWelcome(true),500)}
   window.addEventListener('hashchange',show);show();
 }
 

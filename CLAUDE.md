@@ -41,7 +41,7 @@ Edit `a` / `k` in `FAM`, update the `data-n` fallback numbers in the HTML and th
 `firestore.rules` in this repo is a copy of what is published in Firebase. Keep them the same. Rules are published by hand in the Firebase console.
 
 ## Testing
-See `tests/README.md`. The suite runs the real page with the real Firebase SDK against the Firestore emulator using `firestore.rules`, and checks every page, every save, older-data compatibility, expense maths and the security rules. Last full run: 260 of 260 passed (S15 covers the kids' link).
+See `tests/README.md`. The suite runs the real page with the real Firebase SDK against the Firestore emulator using `firestore.rules`, and checks every page, every save, older-data compatibility, expense maths and the security rules. Last full run: 269 of 269 passed (S15 kids' link, S16 "Who am I?").
 
 ## How the owner likes to work
 - Make the change, run the full test suite, then push to `main` only after the owner says so (usually "once it passes all tests, push it").
