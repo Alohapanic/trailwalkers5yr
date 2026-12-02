@@ -148,6 +148,7 @@ ck('S2 phone: a swipe snaps to Saturday',await p.evaluate(()=>Math.abs(document.
 ck('S2 Saturday lunch: from local cafes or restaurants',await p.locator('.kcol:has(h3:text-is("Saturday")) .kcard:has(h4:text-is("Lunch")):has-text("From local cafes or restaurants.")').count()===1);
 await go(p,'plan');ck('S2 schedule lunch says local cafes or restaurants, no kitchen wording',await p.locator('.tl li:has-text("Lunch"):has-text("From local cafes or restaurants.")').count()===1&&!(await p.locator('#v-plan >> text=first-floor kitchen').count()));
 await go(p,'food');
+ck('S2 Saturday 4 PM tea card: new description, old one gone',await p.locator('.kcol:has(h3:text-is("Saturday")) .kcard:has(h4:text-is("1 mtr tea and snacks")):has-text("1 Metre chaya + Choodu pazhampori, vada..")').count()===1&&!(await p.locator('#v-food >> text=Tea powder and chaaya pathram').count()));
 ck('S2 dinner card has the live head count',await p.locator('.kcard:has-text("Order for 32 people: 28 adults and 4 kids.")').count()===1);
 ck('S2 no console errors',p.errs.length===0,p.errs.join(' | '));await p.close();
 p=await mk({w:1200,h:800});await go(p,'food');
