@@ -427,6 +427,32 @@ const kx=await p.evaluate(()=>[...document.querySelectorAll('.item .tx')].map(x=
 ck('S17 phone, kids link: item names start at the left edge, no gap where the tick box was',new Set(kx).size===1&&kx[0]<40,JSON.stringify(kx));
 await p.close();
 
+// ============ S18 Friday dinner together (arrivals by 7:30 PM) ============
+await L.clear();
+await L.seed('eta','6',{plan:'Friday around 6:30 PM'});
+await L.seed('eta','3',{plan:'around 7'});
+await L.seed('eta','2',{plan:'Friday 8:15 PM'});
+await L.seed('eta','4',{plan:'7:30 PM'});
+await L.seed('eta','5',{plan:'Saturday morning 7 AM'});
+for(const [label,hash,sel] of [['Food','food','#mealBox'],['My trip','mine','#mineBox']]){
+  p=await mk({me:6});await go(p,hash);
+  const tx=await p.innerText(sel+' .tog').catch(()=>'');
+  ck(`S18 ${label}: early arrival sees the dinner-together note`,tx.includes('Dinner together in Heyfield'),tx);
+  ck(`S18 ${label}: lists the other early families (3 and 4), not self, late, Saturday or no time`,tx.includes(NAMES[3])&&tx.includes(NAMES[4])&&!tx.includes(NAMES[6])&&!tx.includes(NAMES[2])&&!tx.includes(NAMES[5])&&!tx.includes(NAMES[1]),tx);
+  await p.close();
+}
+for(const [label,m] of [['late arrival (8:15 PM)',2],['no time added',1],['Saturday arrival',5]]){
+  p=await mk({me:m});await go(p,'food');
+  ck(`S18 ${label}: no dinner-together note on Food`,(await p.locator('.tog').count())===0);
+  await go(p,'mine');
+  ck(`S18 ${label}: no dinner-together note on My trip`,(await p.locator('.tog').count())===0);
+  await p.close();
+}
+await L.clear();await L.seed('eta','6',{plan:'6 PM'});
+p=await mk({me:6});await go(p,'food');
+ck('S18 nobody else early: note hidden',(await p.locator('.tog').count())===0);
+await p.close();
+
 // ============ S11 security rules, hit directly with no sign-in ============
 const put=async(path,body)=>{const r=await fetch(`${BASE}/${path}`,{method:'PATCH',headers:{'content-type':'application/json'},body:JSON.stringify({fields:Object.fromEntries(Object.entries(body).map(([k,v])=>[k,toV(v)]))})});return r.status};
 const toV=v=>v===null?{nullValue:null}:typeof v==='string'?{stringValue:v}:typeof v==='boolean'?{booleanValue:v}:typeof v==='number'?(Number.isInteger(v)?{integerValue:String(v)}:{doubleValue:v}):Array.isArray(v)?{arrayValue:{values:v.map(toV)}}:{};
