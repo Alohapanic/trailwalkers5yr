@@ -1007,7 +1007,7 @@ function drawTrail(){
 function countdown(){
   const start=new Date('2026-12-04T14:00:00+11:00').getTime(),end=new Date('2026-12-06T11:00:00+11:00').getTime(),now=Date.now();
   const el=$('cd');el.replaceChildren();
-  if(now<start){const d=Math.floor((start-now)/864e5);if(d<1)el.append(h('b',null,'Today'),'check-in from 2 PM');else el.append(h('b',{class:'num'},d),d===1?'day to go':'days to go')}
+  if(now<start){const ymd=t=>new Date(t).toLocaleDateString('en-CA',{timeZone:'Australia/Melbourne'}),d=Math.round((Date.parse(ymd(start))-Date.parse(ymd(now)))/864e5);if(d<1)el.append(h('b',null,'Today'),'check-in from 2 PM');else if(d===1)el.append(h('b',null,'Tomorrow'),'check-in from 2 PM');else el.append(h('b',{class:'num'},d),'days to go')}
   else if(now<end)el.append(h('b',null,'Happening now'),'Enjoy the trail');
   else el.append(h('b',null,'Thank you'),'for five great years');
 }
