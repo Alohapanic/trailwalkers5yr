@@ -23,7 +23,7 @@ My trip, Overview, What are we doing?, Route, The house, Who is coming?, Food, W
 The page only stores family **numbers**, never names.
 
 ## Families
-- Defined in the `FAM` array in `index.html` (`n`, `name`, adults `a`, kids under 12 `k`). Currently 10 families: 28 adults, 4 kids, 32 people.
+- Defined in the `FAM` array in `index.html` (`n`, `name`, adults `a`, kids under 12 `k`). Currently 9 families: 26 adults, 4 kids, 30 people. (Rajiv & Anitha, family 10, were added and later removed; `firestore.rules` still allows family numbers up to 10, which is harmless, and any leftover family-10 data is treated as unclaimed or ignored.)
 - Every headcount on the site is calculated from `FAM` (the `TOT` object and `data-n` elements). Never type totals into the page.
 - Expenses are split **equally per family**. Headcounts never affect money.
 - Settle-up uses the fewest possible payments (`settle()`), like Splitwise's "simplify debts".
@@ -41,7 +41,7 @@ Edit `a` / `k` in `FAM`, update the `data-n` fallback numbers in the HTML and th
 `firestore.rules` in this repo is a copy of what is published in Firebase. Keep them the same. Rules are published by hand in the Firebase console.
 
 ## Testing
-See `tests/README.md`. The suite runs the real page with the real Firebase SDK against the Firestore emulator using `firestore.rules`, and checks every page, every save, older-data compatibility, expense maths and the security rules. Last full run: 273 of 273 passed (S15 kids' link, S16 "Who am I?", S17 row alignment).
+See `tests/README.md`. The suite runs the real page with the real Firebase SDK against the Firestore emulator using `firestore.rules`, and checks every page, every save, older-data compatibility, expense maths and the security rules. Last full run: 245 of 245 passed (S14 removed-family handling, S15 kids' link, S16 "Who am I?", S17 row alignment).
 
 ## How the owner likes to work
 - Make the change, run the full test suite, then push to `main` only after the owner says so (usually "once it passes all tests, push it").

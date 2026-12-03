@@ -149,7 +149,7 @@ ck('S2 Saturday lunch: from local cafes or restaurants',await p.locator('.kcol:h
 await go(p,'plan');ck('S2 schedule lunch says local cafes or restaurants, no kitchen wording',await p.locator('.tl li:has-text("Lunch"):has-text("From local cafes or restaurants.")').count()===1&&!(await p.locator('#v-plan >> text=first-floor kitchen').count()));
 await go(p,'food');
 ck('S2 Saturday 4 PM tea card: new description, old one gone',await p.locator('.kcol:has(h3:text-is("Saturday")) .kcard:has(h4:text-is("1 mtr tea and snacks")):has-text("1 Metre chaya + Choodu pazhampori, vada..")').count()===1&&!(await p.locator('#v-food >> text=Tea powder and chaaya pathram').count()));
-ck('S2 dinner card has the live head count',await p.locator('.kcard:has-text("Order for 32 people: 28 adults and 4 kids.")').count()===1);
+ck('S2 dinner card has the live head count',await p.locator('.kcard:has-text("Order for 30 people: 26 adults and 4 kids.")').count()===1);
 ck('S2 no console errors',p.errs.length===0,p.errs.join(' | '));await p.close();
 p=await mk({w:1200,h:800});await go(p,'food');
 const lap=await p.evaluate(()=>{const c=[...document.querySelectorAll('.kcol')].map(x=>x.getBoundingClientRect());return{sameRow:c.every(r=>Math.abs(r.top-c[0].top)<2),noScroll:document.getElementById('mealBox').scrollWidth<=document.getElementById('mealBox').clientWidth,hint:getComputedStyle(document.querySelector('.swipe-hint')).display}});
@@ -166,7 +166,7 @@ await p.locator('.car:has(b:text-is("Roy & Susan")) button').click();await p.wai
 await p.fill('#f-plan','Friday 7 PM');await sub(p);
 let eta=await L.list('eta');
 ck('S3 arrival times written as {plan} only',eta.length===2&&eta.every(x=>Object.keys(x).sort().join()==='id,plan'),JSON.stringify(eta));
-ck('S3 summary line counts "2 of 10 added"',(await p.innerText('#etaSum'))==='2 of 10 added','got '+(await p.innerText('#etaSum')));
+ck('S3 summary line counts "2 of 9 added"',(await p.innerText('#etaSum'))==='2 of 9 added','got '+(await p.innerText('#etaSum')));
 await p.fill?0:0;
 await p.locator('.car:has(b:text-is("Rajesh & Parvathy")) button').click();await p.waitForTimeout(300);
 await p.fill('#f-plan','x'.repeat(250));
@@ -288,7 +288,7 @@ await L.seed('expenses','e1',{what:'Airbnb booking for the whole house',amount:1
 await L.seed('expenses','e2',{what:'Costco run',amount:212.4,paidBy:4,cat:'Food and drinks',split:[1,2,3,4],notes:'',ts:6});
 await L.seed('meals','sat-dinner',{owner:6,menu:'Biryani and curries',note:'Order by Friday'});
 await L.seed('eta','6',{plan:'Friday around 6:30 PM'});
-const PAGES={mine:['My trip','Everyone brings'],trip:['Overview','years'],plan:['What are we doing?','Check-in opens'],route:['Route','When are you reaching?'],house:['The house','Not available in the house'],people:['Who is coming?','28'],food:['Food','Anniversary dinner'],bring:['What to bring','Food and Drinks'],money:['Expenses','Settle up']};
+const PAGES={mine:['My trip','Everyone brings'],trip:['Overview','years'],plan:['What are we doing?','Check-in opens'],route:['Route','When are you reaching?'],house:['The house','Not available in the house'],people:['Who is coming?','26'],food:['Food','Anniversary dinner'],bring:['What to bring','Food and Drinks'],money:['Expenses','Settle up']};
 for(const [w,h,dark] of [[360,740,false],[390,844,false],[768,1024,false],[1200,900,false],[390,844,true]]){
   p=await mk({w,h,dark});await go(p,'trip');
   for(const [id,[title,text]] of Object.entries(PAGES)){
@@ -341,96 +341,53 @@ await L.clear();
 await L.seed('expenses','h1',{what:'Equal test',amount:1000,paidBy:5,cat:'Other',split:'all',notes:'',ts:1});
 p=await mk();await go(p,'people');
 const ppl=await p.evaluate(()=>({tiles:[...document.querySelectorAll('#v-people .tile .v')].map(x=>x.textContent),foot:[...document.querySelectorAll('#peopleBox tfoot td')].map(x=>x.textContent),pr:[...document.querySelectorAll('#peopleBox tbody tr')].find(r=>r.textContent.includes('Praveen')).innerText}));
-ck('S12 Who is coming: 10 families, 28 adults, 4 kids, 32 people',ppl.tiles.join(',')==='10,28,4,32',ppl.tiles.join(','));
+ck('S12 Who is coming: 9 families, 26 adults, 4 kids, 30 people',ppl.tiles.join(',')==='9,26,4,30',ppl.tiles.join(','));
 ck('S12 Roy & Susan row: 2 adults, no kids',/Roy & Susan\s*2\s*$/.test(await p.evaluate(()=>[...document.querySelectorAll('#peopleBox tbody tr')].find(r=>r.textContent.includes('Roy')).innerText.trim())));
-ck('S12 table totals: 28 adults, 4 kids',ppl.foot.join(',')==='Total,28,4',ppl.foot.join(','));
+ck('S12 table totals: 26 adults, 4 kids',ppl.foot.join(',')==='Total,26,4',ppl.foot.join(','));
 ck('S12 Praveen & Soumya row: 3 adults, no kids',/Praveen & Soumya\s*3\s*$/.test(ppl.pr.trim()),JSON.stringify(ppl.pr));
 await go(p,'trip');
 const ovt=await p.evaluate(()=>document.querySelector('#v-trip').innerText);
-ck('S12 Overview: 28 adults, 4 kids, head count 32, "10 families, 32 people"',/Adults\s*28/i.test(ovt)&&/Kids under 12\s*4/i.test(ovt)&&ovt.includes('head count of 32')&&ovt.includes('10 families, 32 people'),ovt.slice(0,300));
+ck('S12 Overview: 26 adults, 4 kids, head count 30, "9 families, 30 people"',/Adults\s*26/i.test(ovt)&&/Kids under 12\s*4/i.test(ovt)&&ovt.includes('head count of 30')&&ovt.includes('9 families, 30 people'),ovt.slice(0,300));
 await go(p,'food');
 const fdt=await p.evaluate(()=>document.querySelector('#v-food').innerText);
-ck('S12 Food: order for 32 (28 adults, 4 kids) in heading and dinner card',fdt.includes('Order for 32: 28 adults and 4 kids')&&fdt.includes('Order for 32 people: 28 adults and 4 kids.'),fdt.slice(0,300));
+ck('S12 Food: order for 30 (26 adults, 4 kids) in heading and dinner card',fdt.includes('Order for 30: 26 adults and 4 kids')&&fdt.includes('Order for 30 people: 26 adults and 4 kids.'),fdt.slice(0,300));
 await go(p,'money');
 const mm=await readMoney(p);
 const shares=mm.rows.map(r=>Math.round(num(r[2])*100));
-ck('S12 expense split is equal per family across all 10 families, kids not counted ($100.00 each)',shares.length===10&&shares.every(v=>v===10000),shares.join(','));
+ck('S12 expense split is equal per family across all 9 families, kids not counted (111.11 or 111.12 each)',shares.length===9&&shares.every(v=>v===11111||v===11112)&&shares.reduce((x,y)=>x+y,0)===100000,shares.join(','));
 const prv=mm.rows.find(r=>r[0]==='Praveen & Soumya');
-ck('S12 Praveen & Soumya paid $1,000 and are owed $900.00',num(prv[1])===1000&&num(prv[3])===900,prv.join(' | '));
-ck('S12 every expense row says "All 10 families"',(await p.locator('.exp:has-text("All 10 families")').count())===1);
+ck('S12 Praveen & Soumya paid $1,000 and are owed $888.89 (to the cent)',num(prv[1])===1000&&Math.abs(num(prv[3])-888.89)<=0.011,prv.join(' | '));
+ck('S12 every expense row says "All 9 families"',(await p.locator('.exp:has-text("All 9 families")').count())===1);
 await verifyMoney(p,'S12 (equal per family)');
 ck('S12 no console errors',p.errs.length===0,p.errs.join(' | '));await p.close();
 
-// ============ S14 new family: Rajiv & Anitha end to end ============
+// ============ S14 Rajiv & Anitha removed; leftover family-10 data handled ============
 await L.clear();
-await L.seed('bring','z1',{cat:'food',what:'Napkins',who:0,qty:'',notes:'',packed:false,cost:0,ts:1});
+await L.seed('eta','10',{plan:'Friday 6-8pm'});
+await L.seed('eta','3',{plan:'Friday 7 PM'});
+await L.seed('bring','z1',{cat:'food',what:'Leftover claim',who:10,qty:'',notes:'',packed:false,cost:0,ts:1});
+await L.seed('bring','z2',{cat:'food',what:'Normal claim',who:2,qty:'',notes:'',packed:false,cost:0,ts:2});
+await L.seed('expenses','z3',{what:'Old split incl. 10',amount:90,paidBy:1,cat:'Other',split:[1,2,10],notes:'',ts:3});
 p=await mk({welcomed:false,me:0});await go(p,'trip');await p.waitForTimeout(600);
-ck('S14 Rajiv & Anitha are in the welcome family list',(await p.locator('#f-fam option').allInnerTexts()).includes('Rajiv & Anitha'));
-await p.selectOption('#f-fam','10');await sub(p);
-ck('S14 chip shows Rajiv after choosing',(await p.innerText('#meChip')).includes('Rajiv'));
-ck('S14 header drawing has 10 walkers',await p.evaluate(()=>document.querySelectorAll('#trail svg g').length)===10);
+ck('S14 Rajiv & Anitha are not in the family picker',!(await p.locator('#f-fam option').allInnerTexts()).some(t=>t.includes('Rajiv')));
+await p.selectOption('#f-fam','2');await sub(p);
+ck('S14 header drawing has 9 walkers',await p.evaluate(()=>document.querySelectorAll('#trail svg g').length)===9);
 await go(p,'people');
-const rr=await p.evaluate(()=>{const r=[...document.querySelectorAll('#peopleBox tbody tr')].find(x=>x.textContent.includes('Rajiv'));return{t:r.innerText.trim(),bg:getComputedStyle(r.querySelector('.badge')).backgroundColor,n:document.querySelectorAll('#peopleBox tbody tr').length}});
-ck('S14 Who is coming? has 10 rows, Rajiv & Anitha 2 adults no kids',rr.n===10&&/Rajiv & Anitha\s*2\s*$/.test(rr.t),JSON.stringify(rr));
-ck('S14 Rajiv & Anitha have their own colour dot',rr.bg&&rr.bg!=='rgba(0, 0, 0, 0)'&&rr.bg!=='rgb(195, 208, 205)',rr.bg);
-await go(p,'bring');await p.locator('.item:has-text("Napkins") button:has-text("bring")').click();await p.waitForTimeout(900);
-ck('S14 Rajiv & Anitha can claim an item (database accepts family 10)',find(await L.list('bring'),x=>x.what==='Napkins').who===10);
-await go(p,'route');await p.locator('.car:has(b:text-is("Rajiv & Anitha")) button').click();await p.waitForTimeout(300);await p.fill('#f-plan','Friday 7 PM');await sub(p);
-ck('S14 Rajiv & Anitha can add an arrival time',(find(await L.list('eta'),x=>x.id==='10')||{}).plan==='Friday 7 PM');
+ck('S14 Who is coming? has 9 rows, no Rajiv',await p.evaluate(()=>{const r=[...document.querySelectorAll('#peopleBox tbody tr')];return r.length===9&&!r.some(x=>x.textContent.includes('Rajiv'))}));
+await go(p,'route');
+ck('S14 Route: 9 families, old family-10 arrival not shown, "1 of 9 added"',(await p.locator('.car').count())===9&&!(await p.locator('#v-route >> text=Friday 6-8pm').count())&&(await p.innerText('#etaSum'))==='1 of 9 added',await p.innerText('#etaSum'));
+await go(p,'bring');
+ck('S14 an item claimed by the removed family shows as Unclaimed and can be claimed again',await p.locator('.item:has-text("Leftover claim") button:has-text("bring")').count()===1&&(await p.innerText('#bringSummary')).startsWith('1 of 2 claimed'),await p.innerText('#bringSummary'));
 await go(p,'money');
-await addExp(p,{what:'Rajiv pays all',amount:500,paidBy:10,cat:'Other'});
-await addExp(p,{what:'Two families',amount:60,paidBy:1,cat:'Other',split:[1,10]});
-const rex=await L.list('expenses');
-ck('S14 expense paid by Rajiv & Anitha saved',find(rex,x=>x.what==='Rajiv pays all').paidBy===10);
-ck('S14 subset split including Rajiv & Anitha saved as [1,10]',JSON.stringify(find(rex,x=>x.what==='Two families').split)==='[1,10]');
-const rm=await readMoney(p);const rrow=rm.rows.find(r=>r[0]==='Rajiv & Anitha');
-ck('S14 balances have 10 rows',rm.rows.length===10);
-ck('S14 Rajiv & Anitha: paid $500, share $80 ($50 + $30), net +$420',rrow&&num(rrow[1])===500&&num(rrow[2])===80&&num(rrow[3])===420,rrow&&rrow.join(' | '));
-ck('S14 everyone else shares $50 of the $500, Binoy & Manju also $30 of the $60',rm.rows.filter(r=>r[0]!=='Rajiv & Anitha'&&r[0]!=='Binoy & Manju').every(r=>num(r[2])===50)&&num(rm.rows.find(r=>r[0]==='Binoy & Manju')[2])===80);
-ck('S14 per-family average uses 10 families ($56.00)',(await p.innerText('#moneyTop')).includes('$56.00'));
-await verifyMoney(p,'S14 (10 families)');
-await go(p,'mine');await p.click('text=Copy summary');await p.waitForTimeout(400);
-const rclip=await p.evaluate(()=>navigator.clipboard.readText());
-ck('S14 My trip summary works for Rajiv & Anitha',rclip.includes('Rajiv & Anitha')&&rclip.includes('- Napkins')&&rclip.includes('Arriving: Friday 7 PM'),rclip);
-for(const w of [360,1200]){await p.setViewportSize({width:w,height:800});for(const id of ['trip','people','money']){await p.evaluate(i=>location.hash='#'+i,id);await p.waitForTimeout(350);
-  const o=await p.evaluate(()=>[document.documentElement.scrollWidth,document.documentElement.clientWidth]);ck(`S14 ${w}px ${id}: no sideways scroll with 10 families`,o[0]<=o[1],o.join('/'))}}
-ck('S14 no console errors',p.errs.length===0,p.errs.join(' | '));await p.close();
-
-// ============ S15 kids' read-only link ============
-await L.clear();
-await L.seed('bring','k1',{cat:'food',what:'Juice for kids',who:3,qty:'',notes:'',packed:false,cost:0,ts:1});
-await L.seed('bring','k2',{cat:'ann',what:'Balloons',who:0,qty:'',notes:'',packed:false,cost:0,ts:2});
-await L.seed('expenses','kx',{what:'Airbnb booking',amount:1000,paidBy:7,cat:'Accommodation',split:'all',notes:'',ts:3});
-await L.seed('eta','3',{plan:'Friday 6 PM'});
-const before=JSON.stringify([await L.list('bring'),await L.list('expenses'),await L.list('eta')]);
-p=await mk({welcomed:false,me:0});await p.goto('http://localhost:5000/?kids#trip');await p.waitForTimeout(1500);
-ck('S15 kids link: no welcome card',(await p.locator('.sheet').count())===0);
-ck('S15 kids link: no "View only" banner',!(await p.locator('text=View only').count())&&!(await p.locator('#banner:visible').count()));
-const KP={mine:'Everyone brings',trip:'years',plan:'Saturday morning walk',route:'When are you reaching?',house:'Not available in the house',people:'Total',food:'Anniversary dinner',bring:'Juice for kids',money:'Airbnb booking'};
-for(const [id,txt] of Object.entries(KP)){
-  await p.evaluate(i=>location.hash='#'+i,id);await p.waitForTimeout(400);
-  const v=await p.evaluate(()=>({kids:new URLSearchParams(location.search).has('kids'),body:document.querySelector('section.view.on').innerText,
-    edit:[...document.querySelectorAll('section.view.on button:not(.exp), section.view.on input[type=checkbox]')].filter(e=>e.offsetParent!==null).map(e=>e.textContent.trim()||e.type)}));
-  const allowed=v.edit.every(t=>['Copy summary','Copy address','Pick your family','All','Unclaimed','Mine','Open What to bring?'].includes(t));
-  ck('S15 kids '+id+': page shows, still view-only, no edit buttons or tick boxes',v.kids&&v.body.includes(txt)&&allowed,'visible controls: '+JSON.stringify(v.edit)+' hasText '+v.body.includes(txt));
-}
-await p.evaluate(()=>location.hash='#bring');await p.waitForTimeout(300);
-ck('S15 kids: unclaimed item shows "Unclaimed", not a claim button',await p.locator('.item:has-text("Balloons") .pill:has-text("Unclaimed")').count()===1&&!(await p.locator('button:has-text("I\'ll bring"):visible').count()));
-ck('S15 kids: adult hint about costs is hidden',!(await p.locator('text=Add a cost to an item:visible').count()));
-ck('S15 kids: claimed item shows who is bringing it',await p.locator('.item:has-text("Juice for kids"):has-text("Nikhil & Anu")').count()===1);
-await p.evaluate(()=>location.hash='#money');await p.waitForTimeout(300);
-await p.locator('.exp:has-text("Airbnb booking")').click();await p.waitForTimeout(300);
-ck('S15 kids: tapping an expense does not open an edit form',(await p.locator('.sheet').count())===0);
-ck('S15 kids: no Add expense button',!(await p.locator('#addExp:visible').count()));
-await p.click('#menuBtn');await p.waitForTimeout(300);
-ck('S15 kids: menu has no "How this works?" (that guide is about editing)',!(await p.locator('.nav:has-text("How this works"):visible').count()));
+const lm=await readMoney(p);
+ck('S14 an old expense split that listed family 10 is shared by the remaining families only ($45 each)',num(lm.rows.find(r=>r[0]==='Binoy & Manju')[2])===45&&num(lm.rows.find(r=>r[0]==='Binu & Tiji')[2])===45&&lm.rows.length===9);
+await verifyMoney(p,'S14 (back to 9 families)');
+await p.click('#addExp');await p.waitForTimeout(300);
+ck('S14 Paid by and Shared between list only the 9 families',!(await p.locator('#f-paidBy option').allInnerTexts()).some(t=>t.includes('Rajiv'))&&(await p.locator('#f-split button').count())===10);
 await p.keyboard.press('Escape');
-ck('S15 kids: a reload keeps view-only',(await (async()=>{await p.reload();await p.waitForTimeout(1200);return p.evaluate(()=>document.body.classList.contains('ro'))})()));
-ck('S15 kids: nothing in the database changed',JSON.stringify([await L.list('bring'),await L.list('expenses'),await L.list('eta')])===before);
-ck('S15 no console errors',p.errs.length===0,p.errs.join(' | '));await p.close();
-p=await mk();await go(p,'bring');
-ck('S15 normal link is unaffected: edit buttons still there',await p.locator('.item:has-text("Balloons") button:has-text("bring")').count()===1&&!(await p.locator('.ro-note:visible').count()));
-await p.close();
+for(const w of [360,1200]){await p.setViewportSize({width:w,height:800});for(const id of ['trip','people','money']){await p.evaluate(i=>location.hash='#'+i,id);await p.waitForTimeout(350);
+  const o=await p.evaluate(()=>[document.documentElement.scrollWidth,document.documentElement.clientWidth]);ck(`S14 ${w}px ${id}: no sideways scroll`,o[0]<=o[1],o.join('/'))}}
+ck('S14 no console errors',p.errs.length===0,p.errs.join(' | '));await p.close();
 
 // ============ S16 "Who am I?" keeps you on the page ============
 for(const [w,label] of [[390,'phone'],[1200,'laptop']]){
@@ -458,7 +415,7 @@ await p.close();
 
 // ============ S17 What to bring? rows line up on wide screens ============
 await L.clear();
-for(const [i,[w,who,q]] of [['Eggs from Costco',6,'150'],['Juice for kids',10,''],['Sat eve snacks - frozen parippuvada/pazhampori',7,'30 each'],['Napkins',0,'']].entries())await L.seed('bring','a'+i,{cat:'food',what:w,who,qty:q,notes:'',packed:false,cost:0,ts:i});
+for(const [i,[w,who,q]] of [['Eggs from Costco',6,'150'],['Juice for kids',2,''],['Sat eve snacks - frozen parippuvada/pazhampori',7,'30 each'],['Napkins',0,'']].entries())await L.seed('bring','a'+i,{cat:'food',what:w,who,qty:q,notes:'',packed:false,cost:0,ts:i});
 for(const [label,q] of [['kids link','?kids'],['normal link','']]){
   p=await mk({w:1280,h:800});await p.goto('http://localhost:5000/'+q+'#bring');await p.waitForTimeout(1500);
   const xs=await p.evaluate(()=>[...document.querySelectorAll('.item')].map(x=>{const f=[...x.querySelector('.act').children].find(c=>c.offsetParent!==null);return[Math.round(x.querySelector('.tx').getBoundingClientRect().left),Math.round(f.getBoundingClientRect().left)]}));

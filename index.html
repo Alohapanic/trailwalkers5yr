@@ -13,8 +13,8 @@
   --gold:#d6a210; --gold-text:#7a5a00; --pink:#bf4f7c; --on-pink:#fff;
   --btn-bg:#1d2a2e; --btn-fg:#f3f7f6; --ok:#2b7a58; --info:#2b62a8; --warn:#a9520f; --danger:#a63636;
   --c-food:#b25712; --c-kit:#2f67b8; --c-ann:#b84574; --c-misc:#2d7655;
-  --f1:#d6a210; --f1fg:#2b2100; --f2:#2e6db4; --f3:#3a8061; --f4:#b85f1f; --f5:#bd4f7b; --f6:#6b4ba6; --f7:#c0403a; --f8:#207a83; --f9:#7a5238; --f10:#6b7a14;
-  --f2fg:#fff; --f3fg:#fff; --f4fg:#fff; --f5fg:#fff; --f6fg:#fff; --f7fg:#fff; --f8fg:#fff; --f9fg:#fff; --f10fg:#fff;
+  --f1:#d6a210; --f1fg:#2b2100; --f2:#2e6db4; --f3:#3a8061; --f4:#b85f1f; --f5:#bd4f7b; --f6:#6b4ba6; --f7:#c0403a; --f8:#207a83; --f9:#7a5238;
+  --f2fg:#fff; --f3fg:#fff; --f4fg:#fff; --f5fg:#fff; --f6fg:#fff; --f7fg:#fff; --f8fg:#fff; --f9fg:#fff;
   --display:'Barlow Condensed','Noto Sans Malayalam','Arial Narrow',system-ui,sans-serif;
   --body:'Barlow','Noto Sans Malayalam',system-ui,-apple-system,'Segoe UI',sans-serif;
 }
@@ -353,8 +353,8 @@ tfoot td{font-weight:700;border-top:2px solid var(--line)}
 
     <div class="sec">
       <div class="tiles">
-        <div class="tile t1"><div class="label">Families</div><div class="v num" data-n="families">10</div></div>
-        <div class="tile t2"><div class="label">Adults</div><div class="v num" data-n="adults">28</div></div>
+        <div class="tile t1"><div class="label">Families</div><div class="v num" data-n="families">9</div></div>
+        <div class="tile t2"><div class="label">Adults</div><div class="v num" data-n="adults">26</div></div>
         <div class="tile t3"><div class="label">Kids under 12</div><div class="v num" data-n="kids">4</div></div>
         <div class="tile t4"><div class="label">Nights</div><div class="v num">2</div></div>
       </div>
@@ -366,7 +366,7 @@ tfoot td{font-weight:700;border-top:2px solid var(--line)}
       <div class="card">
         <div class="label">Good to know</div>
         <p class="tip">Friday: have dinner on the way, then come. The host has confirmed a kitchen is available for us on the first floor.</p>
-        <p class="tip"><span>Saturday dinner is delivered from Melbourne, so we need a head count of <span data-n="people">32</span>.</span></p>
+        <p class="tip"><span>Saturday dinner is delivered from Melbourne, so we need a head count of <span data-n="people">30</span>.</span></p>
         <p class="tip">Bedtime is 10 PM both nights. No two people from the same family in one room.</p>
       </div>
     </div>
@@ -433,18 +433,18 @@ tfoot td{font-weight:700;border-top:2px solid var(--line)}
   <!-- PEOPLE -->
   <section id="v-people" class="view">
     <div class="tiles">
-      <div class="tile t1"><div class="label">Families</div><div class="v num" data-n="families">10</div></div>
-      <div class="tile t2"><div class="label">Adults</div><div class="v num" data-n="adults">28</div></div>
+      <div class="tile t1"><div class="label">Families</div><div class="v num" data-n="families">9</div></div>
+      <div class="tile t2"><div class="label">Adults</div><div class="v num" data-n="adults">26</div></div>
       <div class="tile t3"><div class="label">Kids under 12</div><div class="v num" data-n="kids">4</div></div>
-      <div class="tile t4"><div class="label">Total people</div><div class="v num" data-n="people">32</div></div>
+      <div class="tile t4"><div class="label">Total people</div><div class="v num" data-n="people">30</div></div>
     </div>
     <div class="card"><div class="tbl" id="peopleBox"></div></div>
-    <p class="muted">All ten families are confirmed.</p>
+    <p class="muted">All nine families are confirmed.</p>
   </section>
 
   <!-- FOOD -->
   <section id="v-food" class="view">
-    <div class="sec-h"><h2 style="font-size:2rem">Food plan</h2><span class="muted">Order for <span data-n="people">32</span>: <span data-n="adults">28</span> adults and <span data-n="kids">4</span> kids</span></div>
+    <div class="sec-h"><h2 style="font-size:2rem">Food plan</h2><span class="muted">Order for <span data-n="people">30</span>: <span data-n="adults">26</span> adults and <span data-n="kids">4</span> kids</span></div>
     <p class="muted swipe-hint">Swipe sideways to see each day.</p>
     <div class="board" id="mealBox"></div>
   </section>
@@ -497,8 +497,7 @@ const FS={
 const FAM=[
   {n:1,name:'Binoy & Manju',a:2,k:0},{n:2,name:'Binu & Tiji',a:3,k:0},{n:3,name:'Nikhil & Anu',a:3,k:1},
   {n:4,name:'Pramode & Manju',a:3,k:1},{n:5,name:'Praveen & Soumya',a:3,k:0},{n:6,name:'Rajesh & Parvathy',a:4,k:0},
-  {n:7,name:'Roy & Susan',a:2,k:0},{n:8,name:'Jibin & Deepthy',a:3,k:1},{n:9,name:'Sree & Priya',a:3,k:1},
-  {n:10,name:'Rajiv & Anitha',a:2,k:0}
+  {n:7,name:'Roy & Susan',a:2,k:0},{n:8,name:'Jibin & Deepthy',a:3,k:1},{n:9,name:'Sree & Priya',a:3,k:1}
 ];
 const FB={};FAM.forEach(f=>FB[f.n]=f);
 const TOT={families:FAM.length,adults:FAM.reduce((t,f)=>t+f.a,0),kids:FAM.reduce((t,f)=>t+f.k,0)};TOT.people=TOT.adults+TOT.kids;
@@ -777,7 +776,7 @@ function showWelcome(first){
     onSave:v=>{const n=parseInt(v.fam,10)||0;if(n){setMe(n);if(first)location.hash='#trip'}}});
 }
 function renderOverview(){
-  const open=S.bring.filter(i=>!(+i.who>0)).length;
+  const open=S.bring.filter(i=>!(!!FB[+i.who])).length;
   $('ovBring').textContent=db&&L.bring?(S.bring.length?`${open} of ${S.bring.length} still unclaimed`:'Nothing listed yet'):'Open the list';
   const X=allExp(),t=compute(X),ready=db&&L.exp&&L.bring;
   $('ovMoney').textContent=ready?fmt(t.total):'Open the tracker';
@@ -875,15 +874,15 @@ const STARTER=[['food','Eggs from Costco',''],['food','Sandwiches from Costco','
 async function loadStarter(){if(S.bring.length)return;if(!me){askFamily(loadStarter);return}const t=Date.now();try{await Promise.all(STARTER.map((x,i)=>put('bring',null,{cat:x[0],what:x[1],who:0,qty:'',cost:0,notes:x[2],packed:false,ts:t+i})));toast('Starter list added')}catch(e){toast('Could not add the list')}}
 function renderBring(){
   const box=$('bringBox');box.replaceChildren();
-  const total=S.bring.length,open=S.bring.filter(i=>!(+i.who>0)).length;
+  const total=S.bring.length,open=S.bring.filter(i=>!(!!FB[+i.who])).length;
   const gc=S.bring.reduce((s,i)=>s+(Number(i.cost)||0),0);
   $('bringSummary').textContent=db&&L.bring&&total?`${total-open} of ${total} claimed`+(gc>0?` · ${fmt(gc)} grand total`:''):'';
   if(!db||!L.bring){box.append(loadingOrEmpty('bring',''));return}
   if(!S.bring.length)box.append(h('div',{class:'card w'},h('p',null,'The list is empty. Load the starter list from the plan, or add your own items.'),h('div',{class:'btns'},h('button',{class:'btn pri w',type:'button',onclick:loadStarter},'Load starter list'))));
   CATS.forEach(c=>{
     let items=S.bring.filter(i=>i.cat===c.k).sort((a,b)=>(a.ts||0)-(b.ts||0));
-    const all=items.length,claimed=items.filter(i=>+i.who>0).length,ct=items.reduce((s,i)=>s+(Number(i.cost)||0),0);
-    if(bringFilter==='open')items=items.filter(i=>!(+i.who>0));
+    const all=items.length,claimed=items.filter(i=>!!FB[+i.who]).length,ct=items.reduce((s,i)=>s+(Number(i.cost)||0),0);
+    if(bringFilter==='open')items=items.filter(i=>!(!!FB[+i.who]));
     if(bringFilter==='mine')items=items.filter(i=>me&&+i.who===me);
     const hd=h('div',{class:'cat-h',style:`--cc:var(${c.c})`},
       h('div',null,h('h3',null,c.t),h('span',{class:'c num'},all?`${claimed} of ${all} claimed`+(ct>0?` · ${fmt(ct)}`:''):'No items yet')),
@@ -898,7 +897,7 @@ function itemRow(i){
   const cb=h('input',{type:'checkbox','aria-label':'Packed: '+i.what,class:'w'});cb.checked=!!i.packed;
   cb.onchange=()=>{const v=cb.checked;if(!me){cb.checked=!v;askFamily(()=>patch('bring',i.id,{packed:v}).catch(()=>toast('Could not update')));return}patch('bring',i.id,{packed:v}).catch(()=>{toast('Could not update');cb.checked=!v})};
   const right=h('div',{class:'act'},
-    +i.who>0?who(+i.who):(ro?h('span',{class:'pill warn'},'Unclaimed'):h('button',{class:'btn sm w',type:'button',onclick:()=>claim(i)},"I'll bring")),
+    !!FB[+i.who]?who(+i.who):(ro?h('span',{class:'pill warn'},'Unclaimed'):h('button',{class:'btn sm w',type:'button',onclick:()=>claim(i)},"I'll bring")),
     h('button',{class:'btn sm w',type:'button',onclick:()=>needMe(()=>editItem(i))},'Edit')
   );
   return h('div',{class:'item'+(i.packed?' done':'')},cb,h('div',{class:'tx'},h('b',null,i.what),sub&&h('small',null,sub)),right);
@@ -985,7 +984,7 @@ function renderNav(){
   const chip=$('meChip');chip.replaceChildren();
   if(me){chip.classList.remove('none');chip.append(badge(me),h('span',{class:'nm'},first(me)))}else{chip.classList.add('none');chip.append('Who am I?')}
   setCnt('mine',db&&L.bring&&me?S.bring.filter(i=>+i.who===me&&!i.packed).length:0,'Items you still need to pack');
-  setCnt('bring',db&&L.bring?S.bring.filter(i=>!(+i.who>0)).length:0,'Items nobody has claimed yet');
+  setCnt('bring',db&&L.bring?S.bring.filter(i=>!(!!FB[+i.who])).length:0,'Items nobody has claimed yet');
 }
 /* side menu */
 const wide=()=>window.matchMedia('(min-width:900px)').matches;
