@@ -453,6 +453,33 @@ p=await mk({me:6});await go(p,'food');
 ck('S18 nobody else early: note hidden',(await p.locator('.tog').count())===0);
 await p.close();
 
+// ============ S19 Late arrivals: others on the road within 45 minutes ============
+await L.clear();
+await L.seed('eta','9',{plan:'Around 8.00 - 9 pm'});
+await L.seed('eta','1',{plan:'Between 7 pm, 8 pm'});
+await L.seed('eta','4',{plan:'6:45 pm - 7:15 pm'});
+await L.seed('eta','2',{plan:'7 PM'});
+await L.seed('eta','7',{plan:'10 PM'});
+await L.seed('eta','8',{plan:'9:30 pm'});
+p=await mk({me:9});await go(p,'mine');
+let rt=await p.innerText('#mineBox .tog').catch(()=>'');
+ck('S19 late family sees the on-the-road note',rt.includes('Others are on the road with you'),rt);
+ck('S19 lists late families within 45 min (1, 8), not early (4, 2) or 10 PM (7)',rt.includes(NAMES[1])&&rt.includes(NAMES[8])&&!rt.includes(NAMES[4])&&!rt.includes(NAMES[2])&&!rt.includes(NAMES[7]),rt);
+ck('S19 late family does not get the early dinner-together note',!rt.includes('Dinner together in Heyfield'));
+ck('S19 Food page has no on-the-road note',(await (async()=>{await go(p,'food');return p.locator('#mealBox .tog').count()})())===0);
+await p.close();
+p=await mk({me:4});await go(p,'mine');
+rt=await p.innerText('#mineBox .tog').catch(()=>'');
+ck('S19 early family sees dinner-together, not on-the-road',rt.includes('Dinner together in Heyfield')&&!rt.includes('on the road'),rt);
+await p.close();
+p=await mk({me:3});await go(p,'mine');
+ck('S19 family with no time sees neither note',(await p.locator('.tog').count())===0);
+await p.close();
+await L.clear();await L.seed('eta','9',{plan:'9 pm'});await L.seed('eta','7',{plan:'11 pm'});
+p=await mk({me:9});await go(p,'mine');
+ck('S19 nobody within 45 min: note hidden',(await p.locator('.tog').count())===0);
+await p.close();
+
 // ============ S11 security rules, hit directly with no sign-in ============
 const put=async(path,body)=>{const r=await fetch(`${BASE}/${path}`,{method:'PATCH',headers:{'content-type':'application/json'},body:JSON.stringify({fields:Object.fromEntries(Object.entries(body).map(([k,v])=>[k,toV(v)]))})});return r.status};
 const toV=v=>v===null?{nullValue:null}:typeof v==='string'?{stringValue:v}:typeof v==='boolean'?{booleanValue:v}:typeof v==='number'?(Number.isInteger(v)?{integerValue:String(v)}:{doubleValue:v}):Array.isArray(v)?{arrayValue:{values:v.map(toV)}}:{};

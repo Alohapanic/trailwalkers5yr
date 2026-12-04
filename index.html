@@ -754,7 +754,7 @@ function renderMine(){
   if(!me)box.append(h('div',{class:'card'},h('p',null,'Pick your family to see what you are bringing, your meals and your arrival time.'),h('div',{class:'btns'},h('button',{class:'btn pri',type:'button',onclick:()=>askFamily(()=>{})},'Pick your family'))));
   else box.append(h('p',{class:'who',style:'font-size:1.1rem'},badge(me),FB[me].name));
   const e=S.eta[me]||{};
-  box.append(h('div',{class:'card'},h('h2',null,'Before you arrive'),h('p',null,'Have dinner on the way, then come.'),togetherBox(),
+  box.append(h('div',{class:'card'},h('h2',null,'Before you arrive'),h('p',null,'Have dinner on the way, then come.'),togetherBox(),roadBox(),
     me?h('p',null,h('b',null,'My arrival: '),e.plan||h('span',{class:'muted'},'not added yet')):null,
     me?h('div',{class:'btns'},h('button',{class:'btn sm w',type:'button',onclick:()=>editEta(me)},e.plan?'Edit arrival time':'Add arrival time')):null));
   if(me){
@@ -821,21 +821,22 @@ function editEta(n){
 }
 
 /* Friday dinner together: families (other than mine) whose route-page time is 7:30 PM or earlier */
-function etaMinutes(t){
+function etaMinutes(t){const r=etaSpan(t);return r&&r[1]}
+function etaSpan(t){
   t=String(t||'').toLowerCase();
   if(!t.trim()||/\b(sat|sun)/.test(t))return null;
   t=t.replace(/\b\d{1,2}\s*(st|nd|rd|th)?\s*(of\s*)?dec\w*|\bdec\w*\s*\d{1,2}\b/g,' ');
   const re=/(?:(around|about|at|by|before|after|between|to|and|from|till|until|~|-)\s*)?(\d{1,2})(?:\s*[:.]\s*(\d{2}))?\s*(a\.?m\.?|p\.?m\.?|ish)?/g;
-  let m,best=null;
+  let m,best=null,lo=null;
   while((m=re.exec(t))){
     const pre=m[1],mer=m[4]&&m[4][0],mm=m[3];
     if(!mm&&!mer&&!pre)continue;
     let hr=+m[2];const mi=mm?+mm:0;
     if(hr>24||mi>59)continue;
     if(mer==='a'){if(hr===12)hr=0}else if(mer==='p'){if(hr<12)hr+=12}else if(hr>=1&&hr<=11)hr+=12;
-    const v=hr*60+mi;if(best===null||v>best)best=v;
+    const v=hr*60+mi;if(best===null||v>best)best=v;if(lo===null||v<lo)lo=v;
   }
-  return best;
+  return best===null?null:[lo,best];
 }
 function togetherBox(){
   if(!me)return null;
@@ -847,6 +848,24 @@ function togetherBox(){
     h('b',null,'Dinner together in Heyfield?'),
     h('p',null,'Planning to be there around 7 PM? These families also expect to arrive by then, so you could have dinner together in town.'),
     h('ul',null,others.map(f=>h('li',null,badge(f.n),h('span',null,h('b',{style:'font-family:inherit;font-size:inherit'},f.name),' ',h('em',null,'· '+S.eta[f.n].plan))))),
+    h('p',{class:'muted'},'Times come from the Route page.'));
+}
+
+/* Late arrivals (after 7:30 PM): other late families whose time is within 45 minutes of mine */
+function roadBox(){
+  if(!me)return null;
+  const my=etaSpan((S.eta[me]||{}).plan);
+  if(!my||my[1]<=19*60+30)return null;
+  const near=FAM.filter(f=>{
+    if(f.n===me)return false;
+    const o=etaSpan((S.eta[f.n]||{}).plan);
+    return o&&o[1]>19*60+30&&Math.max(0,Math.max(my[0],o[0])-Math.min(my[1],o[1]))<=45;
+  });
+  if(!near.length)return null;
+  return h('div',{class:'tog'},
+    h('b',null,'Others are on the road with you \u{1F697}'),
+    h('p',null,'These families expect to arrive close to your time. Keep an eye out for them on the highway, or meet up and catch dinner on the way.'),
+    h('ul',null,near.map(f=>h('li',null,badge(f.n),h('span',null,h('b',{style:'font-family:inherit;font-size:inherit'},f.name),' ',h('em',null,'\u00b7 '+S.eta[f.n].plan))))),
     h('p',{class:'muted'},'Times come from the Route page.'));
 }
 
