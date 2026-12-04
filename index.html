@@ -156,6 +156,20 @@ button.nav{border:0;background:transparent;width:100%;text-align:left;font-famil
 .tog li{display:flex;align-items:center;gap:8px;min-width:0}
 .tog li span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tog li em{font-style:normal;color:var(--muted)}
+.card.hl{box-shadow:inset 4px 0 0 var(--gold)}
+.pill.now{background:var(--gold);color:#1d2a2e;vertical-align:middle}
+.pill.nxt{background:color-mix(in srgb,var(--gold) 22%,var(--surface));color:var(--gold-text);vertical-align:middle}
+.tl li.past{opacity:.5}
+.tl li.now{background:color-mix(in srgb,var(--gold) 14%,var(--surface));margin-inline:-12px;padding-inline:12px;border-radius:12px;border-top-color:transparent}
+.tl.mini li{grid-template-columns:4.6rem 1fr;padding:8px 0}
+.tl.mini .t{font-size:1rem}.tl.mini .h{font-size:.98rem}.tl.mini li.key .h{font-size:1.15rem}
+.kcard.past{opacity:.55}
+.kcard.now,.kcard.next{box-shadow:inset 0 0 0 2px var(--gold)}
+.wx-d.today{box-shadow:inset 0 0 0 2px var(--gold)}
+.wx-d .tag{font-size:.72rem;font-weight:700;color:var(--gold-text);text-transform:uppercase;letter-spacing:.06em}
+.tog-l{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.tog-l li{display:flex;align-items:center;gap:8px}
+.tog-l em{font-style:normal;color:var(--muted)}
 .kwhen{font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;font-weight:600;color:var(--gold-text)}
 @media(min-width:760px){.board{grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible}.swipe-hint{display:none}}
 .amen{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
@@ -384,6 +398,7 @@ tfoot td{font-weight:700;border-top:2px solid var(--line)}
 
   <!-- ROUTE -->
   <section id="v-route" class="view">
+    <div id="routeNow" style="display:contents"></div>
     <div class="card">
       <div class="label">Destination</div>
       <p class="addr">The Lodge<br>66 Temple St, Heyfield VIC 3858</p>
@@ -418,6 +433,7 @@ tfoot td{font-weight:700;border-top:2px solid var(--line)}
   <!-- HOUSE -->
   <section id="v-house" class="view">
     <div class="sec-h"><h2 style="font-size:2rem">The house</h2><a class="btn" target="_blank" rel="noopener" href="https://www.airbnb.com.au/rooms/1276362128108286794">Full Airbnb listing</a></div>
+    <div id="houseNow" style="display:contents"></div>
     <div class="card" id="wxCard">
       <div class="sec-h"><h2>Weather in Heyfield</h2><span class="muted small" id="wxUpd"></span></div>
       <div class="wx" id="wxBox"><div class="empty" style="grid-column:1/-1">Loading the forecast…</div></div>
@@ -522,7 +538,7 @@ const ICONS={
  bring:'<path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 016 0v2"/>',
  money:'<circle cx="12" cy="12" r="9"/><path d="M14.5 9.2c-.6-.8-1.5-1.2-2.5-1.2-1.4 0-2.5.7-2.5 1.8 0 2.7 5 1.4 5 4.2 0 1.1-1.1 1.8-2.5 1.8-1.1 0-2.1-.5-2.7-1.4M12 6v2M12 16v2"/>'
 };
-const JUMP=[['mine','Your list, ready to copy'],['plan','Friday to Sunday, hour by hour'],['route','Maps and arrival times'],['house','What the place offers'],['people',`${TOT.families} families, ${TOT.people} people`],['food','Who handles each meal'],['bring','Claim what you will carry'],['money','Add costs, settle up']];
+const JUMP=[['mine','Your day, your list'],['plan','Friday to Sunday, hour by hour'],['route','Maps and arrival times'],['house','What the place offers'],['people',`${TOT.families} families, ${TOT.people} people`],['food','Who handles each meal'],['bring','Claim what you will carry'],['money','Add costs, settle up']];
 const TABS=[['mine','My trip'],['trip','Overview'],['plan','What are we doing?'],['route','Route'],['house','The house'],['people','Who is coming?'],['food','Food'],['bring','What to bring?'],['money','Expenses']];
 const SCHEDULE=[
   {d:'Friday 4 Dec',s:'Arrival',items:[
@@ -568,7 +584,7 @@ const FOOD_DAYS=[
     {when:'4 PM',t:'1 mtr tea and snacks',b:'1 Metre chaya + Choodu pazhampori, vada..'},
     {when:'8 PM',t:'Anniversary dinner',b:()=>`Hot dinner delivered from Melbourne. Order for ${TOT.people} people: ${TOT.adults} adults and ${TOT.kids} kids.`}]},
   {d:'Sunday',date:'6 Dec',items:[
-    {when:'Wake up at will',t:'Breakfast',b:'Bread, eggs, butter, jam, bananas.'}]}
+    {when:'Wake up at will',t:'Breakfast',b:'Bread, eggs, butter, jam, bananas. Finish whatever is left in the fridge.'}]}
 ];
 
 /* ---------- helpers ---------- */
@@ -741,6 +757,12 @@ function renderMine(){
   box.append(h('div',{class:'sec-h'},h('h2',{style:'font-size:2rem'},'My trip'),h('a',{class:'btn pri',href:'#route'},'Route')));
   if(!me)box.append(h('div',{class:'card'},h('p',null,'Pick your family to see what you are bringing, your meals and your arrival time.'),h('div',{class:'btns'},h('button',{class:'btn pri',type:'button',onclick:()=>askFamily(()=>{})},'Pick your family'))));
   else box.append(h('p',{class:'who',style:'font-size:1.1rem'},badge(me),FB[me].name));
+  const ph=phase();
+  if(ph==='friEve')box.append(tonightCard());
+  if(ph==='sat')box.append(dayCard(1,'Today'));
+  if(ph==='sun'){box.append(leaveCard());box.append(dayCard(2,'This morning'))}
+  if(ph==='after'){box.append(owedCard()||h('div',{class:'card'},h('p',null,'Pick your family to see what you owe or are owed.')));return}
+  if(ph==='sat'||ph==='sun')return;
   const e=S.eta[me]||{};
   box.append(h('div',{class:'card'},h('h2',null,'Before you arrive'),h('p',null,'Have dinner on the way, then come.'),togetherBox(),roadBox(),
     me?h('p',null,h('b',null,'My arrival: '),e.plan||h('span',{class:'muted'},'not added yet')):null,
@@ -760,7 +782,7 @@ function renderMine(){
         h('div',{class:'btns'},h('a',{class:'btn',href:'#bring'},'Open What to bring?'))));
     }
   }
-  box.append(everyoneCard());
+  if(ph!=='friEve')box.append(everyoneCard());
   
 }
 function showWelcome(first){
@@ -779,17 +801,18 @@ function renderOverview(){
 }
 
 function renderPlan(){
-  const box=$('planBox');box.replaceChildren();
-  box.append(h('div',{class:'sec-h'},h('h2',{style:'font-size:2rem'},'What are we doing?'),h('span',{class:'muted'},'Friday to Sunday')));
-  SCHEDULE.forEach(d=>{
+  const box=$('planBox');box.replaceChildren();const T=timeline(),ph=phase();
+  box.append(h('div',{class:'sec-h'},h('h2',{style:'font-size:2rem'},'What are we doing?'),h('span',{class:'muted'},ph==='after'?'All done. Thank you!':'Friday to Sunday')));
+  SCHEDULE.forEach((d,di)=>{
     box.append(h('div',{class:'day'},
       h('div',{class:'day-h'},h('h2',null,d.d),h('span',null,d.s)),
-      h('ul',{class:'tl'},d.items.map(([t,hd,n,k,lk])=>h('li',{class:k||''},h('div',{class:'t'},t),h('div',null,h('div',{class:'h'},hd),n&&h('div',{class:'n'},n),lk&&h('a',{class:'btn sm',href:lk.href,target:'_blank',rel:'noopener',style:'margin-top:8px'},lk.label)))))
+      h('ul',{class:'tl'},d.items.map((it,ii)=>tlItem(it,T.state(T.list.find(x=>x.di===di&&x.ii===ii)))))
     ));
   });
 }
 
 function renderRoute(){
+  routeNow();
   const box=$('carBox');box.replaceChildren();
   $('etaSum').textContent=db&&L.eta?`${FAM.filter(f=>(S.eta[f.n]||{}).plan).length} of ${FAM.length} added`:'';
   FAM.forEach(f=>{
@@ -882,12 +905,15 @@ async function loadWeather(){
     box.replaceChildren(...days.map(x=>{
       const [k,label]=wxKind(x.code);
       const ic=document.createElement('span');ic.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+WXI[k]+'</svg>';
-      return h('div',{class:'wx-d',title:`Wind up to ${Math.round(x.wind)} km/h, UV ${Math.round(x.uv)}`},
+      const today=x.day===new Date().toLocaleDateString('en-CA',{timeZone:'Australia/Melbourne'});
+      return h('div',{class:'wx-d'+(today?' today':''),title:`Wind up to ${Math.round(x.wind)} km/h, UV ${Math.round(x.uv)}`},
+        today?h('div',{class:'tag'},'Today'):null,
         h('div',{class:'day'},new Date(x.day+'T12:00:00').toLocaleDateString('en-AU',{weekday:'short',day:'numeric',month:'short'})),
         ic.firstChild,
         h('div',{class:'tmp num'},Math.round(x.max)+'°',h('small',null,'/'+Math.round(x.min)+'°')),
         h('div',{class:'cond'},label),
-        h('div',{class:'rn num'},'Rain '+Math.round(x.pop)+'%'));
+        h('div',{class:'rn num'},'Rain '+Math.round(x.pop)+'%'),
+        x.day==='2026-12-05'?h('div',{class:'cond'},'Walk at 7:30 AM'):null);
     }));
     upd.textContent='Updated '+new Date().toLocaleTimeString('en-AU',{hour:'numeric',minute:'2-digit'});
   }catch(e){fail('The forecast is not available right now. Reload the page to try again.')}
@@ -909,8 +935,8 @@ function renderFood(){
   FOOD_DAYS.forEach(day=>{
     box.append(h('section',{class:'kcol','aria-label':day.d+' '+day.date},
       h('div',{class:'kcol-h'},h('h3',null,day.d),h('span',null,day.date)),
-      day.items.map(m=>h('div',{class:'kcard'},
-        h('div',{class:'kwhen'},m.when),h('h4',null,m.t),h('p',null,typeof m.b==='function'?m.b():m.b),m.tog?togetherBox():null))));
+      day.items.map((m,mi)=>{const st=mealState(FOOD_DAYS.indexOf(day),mi);return h('div',{class:'kcard'+(st?' '+st:'')},
+        h('div',{class:'kwhen'},m.when,' ',statePill(st)),h('h4',null,m.t),h('p',null,typeof m.b==='function'?m.b():m.b),m.tog&&(phase()==='before'||phase()==='friDay'||phase()==='friEve')?togetherBox():null)})));
   });
 }
 
@@ -922,9 +948,13 @@ function renderBring(){
   const gc=S.bring.reduce((s,i)=>s+(Number(i.cost)||0),0);
   $('bringSummary').textContent=db&&L.bring&&total?`${total-open} of ${total} claimed`+(gc>0?` · ${fmt(gc)} grand total`:''):'';
   if(!db||!L.bring){box.append(loadingOrEmpty('bring',''));return}
+  const ph=phase();
+  if(ph==='friDay'&&me){const mi=mineItems(),un=mi.filter(i=>!i.packed).length;if(un)box.append(h('div',{class:'card hl'},h('p',null,h('b',null,un+' of your '+mi.length+(mi.length===1?' item':' items')+' still to pack.'),' Unpacked items are shown first today.')))}
+  if(ph==='friEve')box.append(h('div',{class:'card hl'},h('p',null,"We're at the house. The list stays open so you can check everything made it.")));
+  if(ph==='sun'&&me)box.append(h('div',{class:'card hl'},h('h2',null,'Take home what you brought'),takeHomeRows(renderBring)));
   if(!S.bring.length)box.append(h('div',{class:'card w'},h('p',null,'The list is empty. Load the starter list from the plan, or add your own items.'),h('div',{class:'btns'},h('button',{class:'btn pri w',type:'button',onclick:loadStarter},'Load starter list'))));
   CATS.forEach(c=>{
-    let items=S.bring.filter(i=>i.cat===c.k).sort((a,b)=>(a.ts||0)-(b.ts||0));
+    let items=S.bring.filter(i=>i.cat===c.k).sort((a,b)=>(ph==='friDay'?(!!a.packed)-(!!b.packed):0)||(a.ts||0)-(b.ts||0));
     const all=items.length,claimed=items.filter(i=>!!FB[+i.who]).length,ct=items.reduce((s,i)=>s+(Number(i.cost)||0),0);
     if(bringFilter==='open')items=items.filter(i=>!(!!FB[+i.who]));
     if(bringFilter==='mine')items=items.filter(i=>me&&+i.who===me);
@@ -971,6 +1001,8 @@ function renderMoney(){
     !!me&&h('div',{class:'tile '+(myNet==null?'':myNet>=0?'t2':'t3')},h('div',{class:'label'},me?`${first(me)}'s position`:'Pick your family above'),
       h('div',{class:'v num',style:'font-size:1.7rem'},myNet==null?'–':(Math.abs(myNet)<0.005?'Settled':(myNet>0?'Owed ':'Owes ')+fmt(Math.abs(myNet)))))
   );
+  const ph=phase();
+  if(ph==='sat')top.append(h('div',{class:'card hl',style:'margin-bottom:12px'},h('p',null,h('b',null,'Paid for something today? '),'Add it now while you have the receipt.')));
   top.append(tiles);
 
   const mid=$('moneyMid');mid.replaceChildren();
@@ -978,7 +1010,7 @@ function renderMoney(){
   const set=h('div',{class:'card'},h('div',{class:'sec-h'},h('h2',null,'Settle up'),t.xf.length?h('span',{class:'muted num'},t.xf.length+(t.xf.length===1?' payment':' payments')):null),h('p',{class:'muted'},'Costs are split equally per family.'));
   if(t.xf.length)t.xf.forEach(x=>set.append(h('div',{class:'xfer'},who(x.from),'pays',who(x.to),h('span',{class:'a num'},fmt(x.v)))));
   else set.append(h('div',{class:'empty'},S.exp.length?'Everyone is settled.':'Add an expense to see who pays whom.'));
-  mid.append(set);
+  if(ph==='sun'||ph==='after'){set.classList.add('hl');set.querySelector('h2').textContent=ph==='sun'?'Settle up today':'Time to settle up';set.style.marginTop='12px';top.append(set)}else mid.append(set);
   // balances
   const bal=h('div',{class:'card'},h('h2',null,'Balances'));
   bal.append(h('div',{class:'tbl'},h('table',{class:'bal'},
@@ -1035,7 +1067,7 @@ const wide=()=>window.matchMedia('(min-width:900px)').matches;
 function syncDrawer(){const d=$('drawer');d.inert=!wide()&&!d.classList.contains('open')}
 function openDrawer(){const d=$('drawer');d.classList.add('open');d.inert=false;$('scrim').hidden=false;$('menuBtn').setAttribute('aria-expanded','true');if(!wide()){document.body.style.overflow='hidden';const c=d.querySelector('.nav[aria-current]')||d.querySelector('.nav');if(c)c.focus({preventScroll:true})}}
 function closeDrawer(){const d=$('drawer');d.classList.remove('open');$('scrim').hidden=true;$('menuBtn').setAttribute('aria-expanded','false');document.body.style.overflow='';syncDrawer()}
-function renderAll(){renderOverview();renderRoute();renderFood();renderBring();renderMoney();renderMine();renderNav()}
+function renderAll(){houseNow();renderOverview();renderRoute();renderFood();renderBring();renderMoney();renderMine();renderNav()}
 
 /* ---------- hero extras ---------- */
 function drawTrail(){
@@ -1048,11 +1080,120 @@ function drawTrail(){
   }
   $('trail').innerHTML=`<svg viewBox="0 0 360 66" role="presentation"><path d="M0 60Q180 40 360 60" fill="none" style="stroke:var(--muted)" stroke-width="1.5" stroke-dasharray="2 4" stroke-linecap="round"/>${g}</svg>`;
 }
+
+/* ---------- trip clock: what each page shows as the days pass (Melbourne time, AEDT +11) ---------- */
+const at=(day,hm)=>Date.parse(`2026-12-${String(day).padStart(2,'0')}T${hm}:00+11:00`);
+const SCHED_AT=[['14:00','17:00','20:00','22:00'],['07:30','10:00','11:30','12:30','16:00','18:00','20:00','22:00'],['07:00','08:30','10:00','11:00']];
+const MEAL_AT=[['17:00'],['10:00','12:30','16:00','20:00'],['08:30']];
+function phase(t=Date.now()){
+  if(t<at(4,'00:00'))return'before';
+  if(t<at(4,'18:00'))return'friDay';
+  if(t<at(5,'05:00'))return'friEve';
+  if(t<at(6,'05:00'))return'sat';
+  if(t<at(6,'11:00'))return'sun';
+  return'after';
+}
+function timeline(t=Date.now()){
+  const list=[];SCHEDULE.forEach((d,di)=>d.items.forEach((it,ii)=>list.push({di,ii,at:at(4+di,SCHED_AT[di][ii]),when:it[0],t:it[1]})));
+  let cur=null,nxt=null;
+  for(const x of list){if(x.at<=t)cur=x;else{nxt=x;break}}
+  if(t<at(4,'14:00')||t>=at(6,'12:00'))cur=null;
+  const state=x=>x===cur?'now':x===nxt?'next':x.at<=t?'past':'';
+  return{list,cur,nxt,state};
+}
+function mealState(di,mi,t=Date.now()){
+  if(phase(t)==='before')return'';
+  const all=[];MEAL_AT.forEach((d,a)=>d.forEach((hm,b)=>all.push({a,b,at:at(4+a,hm)})));
+  const me_=all.find(x=>x.a===di&&x.b===mi);
+  if(me_.at<=t&&t<me_.at+90*60e3)return'now';
+  if(me_.at+90*60e3<=t)return'past';
+  const nx=all.find(x=>x.at>t);
+  return nx===me_&&!all.some(x=>x.at<=t&&t<x.at+90*60e3)?'next':'';
+}
+const statePill=s=>s==='now'?h('span',{class:'pill now'},'Now'):s==='next'?h('span',{class:'pill nxt'},'Next'):null;
+function tlItem([t,hd,n,k,lk],s){
+  return h('li',{class:[k,s].filter(Boolean).join(' ')},h('div',{class:'t'},t),h('div',null,h('div',{class:'h'},hd,' ',statePill(s)),n&&h('div',{class:'n'},n),lk&&h('a',{class:'btn sm',href:lk.href,target:'_blank',rel:'noopener',style:'margin-top:8px'},lk.label)));
+}
+function dayCard(di,title){
+  const T=timeline(),d=SCHEDULE[di];
+  const items=T.list.filter(x=>x.di===di);
+  return h('div',{class:'card hl'},h('div',{class:'sec-h'},h('h2',null,title),h('a',{class:'btn sm',href:'#plan'},'Full plan')),
+    h('ul',{class:'tl mini'},items.map(x=>tlItem(d.items[x.ii],T.state(x)))));
+}
+/* Leaving checklist and "take home what you brought" (ticks kept on this device) */
+const LEAVE=['Help with the cleaning before 11 AM','Check your rooms for anything left behind','Clear your food from the fridge','Check the car park and outdoor area'];
+const leaveGet=()=>{try{return JSON.parse(lsGet('tw-leave')||'{}')}catch(e){return{}}};
+function leaveRow(key,label,sub,rerender){
+  const st=leaveGet(),cb=h('input',{type:'checkbox','aria-label':'Done: '+label});cb.checked=!!st[key];
+  cb.onchange=()=>{const o=leaveGet();if(cb.checked)o[key]=1;else delete o[key];lsSet('tw-leave',JSON.stringify(o));rerender()};
+  return h('label',{class:'mrow'+(st[key]?' done':'')},cb,h('span',null,h('b',null,label),sub&&h('small',null,sub)));
+}
+function takeHomeRows(rerender){
+  const it=mineItems();
+  return it.length?it.map(i=>leaveRow('i:'+i.id,i.what,i.qty?'Qty: '+i.qty:'',rerender)):[h('div',{class:'empty'},'You did not claim anything to bring.')];
+}
+function leaveCard(){
+  return h('div',{class:'card hl'},h('h2',null,'Before you leave'),h('p',{class:'muted'},'Checkout is at 11 AM. Tick things off as you go.'),
+    LEAVE.map((x,i)=>leaveRow('l'+i,x,'',renderMine)),
+    me?[h('h3',{style:'margin-top:8px'},'Take home what you brought'),takeHomeRows(renderMine)]:null);
+}
+function owedCard(){
+  if(!me)return null;
+  if(!db||!L.exp||!L.bring)return h('div',{class:'card hl'},h('h2',null,'Settling up'),loadingOrEmpty('exp',''));
+  const t=compute(allExp()),n=t.net[me],xs=t.xf.filter(x=>x.from===me||x.to===me);
+  const head=Math.abs(n)<0.005?'You are all settled':n>0?'You are owed '+fmt(n):'You owe '+fmt(-n);
+  return h('div',{class:'card hl'},h('h2',null,head),
+    xs.map(x=>h('div',{class:'xfer'},who(x.from),'pays',who(x.to),h('span',{class:'a num'},fmt(x.v)))),
+    h('div',{class:'btns'},h('a',{class:'btn',href:'#money'},'Open Expenses')));
+}
+function tonightCard(){
+  return dayCard(0,'Tonight');
+}
+/* Route: who is still on the road (Friday evening), Saturday outings, driving home */
+function routeNow(){
+  const box=$('routeNow');box.replaceChildren();
+  const t=Date.now(),ph=phase(t);
+  if(ph==='friEve'){
+    const nowMin=(t-at(4,'00:00'))/60e3;
+    const road=FAM.filter(f=>{const s=etaSpan((S.eta[f.n]||{}).plan);return s&&s[1]>nowMin});
+    const none=FAM.filter(f=>!(S.eta[f.n]||{}).plan);
+    box.append(h('div',{class:'card hl'},h('h2',null,'Still on the road'),
+      road.length?h('ul',{class:'tog-l'},road.map(f=>h('li',null,badge(f.n),h('span',null,h('b',null,f.name),' ',h('em',null,'· '+S.eta[f.n].plan))))):h('p',null,'Everyone who added a time should be here by now.'),
+      none.length?h('p',{class:'muted'},'No time added: '+none.map(f=>f.name).join(', ')+'.'):null));
+  }else if(ph==='sat'){
+    box.append(h('div',{class:'card hl'},h('h2',null,"Today's outings"),
+      h('p',null,h('b',null,'7:30 AM '),'Blores Hill Tramway walk. Bring trail walking shoes.'),
+      h('p',null,h('b',null,'11:30 AM '),'Glenmaggie Weir Reserve, a short drive north of Heyfield.'),
+      h('div',{class:'btns'},
+        h('a',{class:'btn pri',target:'_blank',rel:'noopener',href:'https://www.google.com/maps/dir/?api=1&origin=66+Temple+St+Heyfield+VIC+3858&destination=Glenmaggie+Weir+VIC'},'Directions to Glenmaggie Weir'),
+        h('a',{class:'btn',target:'_blank',rel:'noopener',href:'https://www.alltrails.com/en-gb/trail/australia/victoria/blores-hill-tramway?sh=jookry'},'Walk on AllTrails'))));
+  }else if(ph==='sun'||(ph==='after'&&t<at(7,'00:00'))){
+    box.append(h('div',{class:'card hl'},h('h2',null,'Driving home'),
+      h('ol',{class:'steps'},['Checkout is by 11 AM. Check the car park before you go.','Melbourne is about 2.5 hours away. Take a break on the way.','Expect heavier traffic into Melbourne on Sunday afternoon.','Message the group when you are home safe.'].map(x=>h('li',null,h('span',null,x))))));
+  }
+}
+/* The house: tonight's rule and checkout day */
+function houseNow(){
+  const box=$('houseNow');box.replaceChildren();
+  const ph=phase();
+  if(ph==='friEve'||ph==='sat')box.append(h('div',{class:'card hl'},h('h2',null,'Tonight'),h('p',null,'Bedtime is 10 PM. No two people from the same family in one room.')));
+  else if(ph==='sun')box.append(h('div',{class:'card hl'},h('h2',null,'Checkout today'),
+    h('ul',{class:'ul'},['Checkout by 11 AM','Everyone pitches in with the cleaning before 11','Check the rooms, the fridge and the car park for left-behind things'].map(x=>h('li',null,x)))));
+}
+let tkey='';
+function tick(){
+  countdown();
+  const t=Date.now(),k=phase(t)+'|'+Math.floor(t/900e3);
+  if(k!==tkey){const first=!tkey;tkey=k;if(!first){renderPlan();renderAll()}}
+}
 function countdown(){
-  const start=new Date('2026-12-04T14:00:00+11:00').getTime(),end=new Date('2026-12-06T11:00:00+11:00').getTime(),now=Date.now();
+  const start=at(4,'14:00'),now=Date.now(),ph=phase(now);
   const el=$('cd');el.replaceChildren();
-  if(now<start){const ymd=t=>new Date(t).toLocaleDateString('en-CA',{timeZone:'Australia/Melbourne'}),d=Math.round((Date.parse(ymd(start))-Date.parse(ymd(now)))/864e5);if(d<1)el.append(h('b',null,'Today'),'check-in from 2 PM');else if(d===1)el.append(h('b',null,'Tomorrow'),'check-in from 2 PM');else el.append(h('b',{class:'num'},d),'days to go')}
-  else if(now<end)el.append(h('b',null,'Happening now'),'Enjoy the trail');
+  if(ph==='before'){const ymd=t=>new Date(t).toLocaleDateString('en-CA',{timeZone:'Australia/Melbourne'}),d=Math.round((Date.parse(ymd(start))-Date.parse(ymd(now)))/864e5);if(d<1)el.append(h('b',null,'Today'),'check-in from 2 PM');else if(d===1)el.append(h('b',null,'Tomorrow'),'check-in from 2 PM');else el.append(h('b',{class:'num'},d),'days to go')}
+  else if(ph==='friDay')el.append(h('b',null,'Today'),now<start?'check-in from 2 PM':'check-in is open');
+  else if(ph==='friEve')el.append(h('b',null,"We're here!"),'Songs tonight · bed at 10');
+  else if(ph==='sat'){const n=timeline(now).nxt;el.append(h('b',null,'Next'),n?`${n.t} · ${n.when}`:'Enjoy the day')}
+  else if(ph==='sun'){const m=Math.max(0,Math.ceil((at(6,'11:00')-now)/60e3));el.append(h('b',null,'Checkout 11 AM'),(m>=60?Math.floor(m/60)+' h ':'')+(m%60)+' m left')}
   else el.append(h('b',null,'Thank you'),'for five great years');
 }
 
@@ -1065,6 +1206,8 @@ function show(){
   closeDrawer();
   if(id==='house')maybeWeather();
   window.scrollTo(0,0);
+  if(id==='plan'&&phase()!=='before'&&phase()!=='after'){const li=document.querySelector('#planBox li.now')||document.querySelector('#planBox li.next');if(li)setTimeout(()=>li.scrollIntoView({block:'center'}),60)}
+  if(id==='food'){const c=document.querySelector('#mealBox .kcard.now,#mealBox .kcard.next');const b=$('mealBox');if(c&&b.scrollWidth>b.clientWidth){const col=c.closest('.kcol');b.scrollLeft=col.offsetLeft-b.offsetLeft}}
 }
 function init(){
   buildNav();
@@ -1080,7 +1223,7 @@ function init(){
   const setFilter=f=>{bringFilter=f;$('bringFilter').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.f===f));renderBring()};
   $('bringFilter').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const f=b.dataset.f;if(f==='mine'&&!me){askFamily(()=>setFilter('mine'));return}setFilter(f)});
   if(ro)document.body.classList.add('ro');
-  drawTrail();countdown();document.querySelectorAll('[data-n]').forEach(e=>{e.textContent=TOT[e.dataset.n]});
+  drawTrail();tick();setInterval(tick,60e3);document.querySelectorAll('[data-n]').forEach(e=>{e.textContent=TOT[e.dataset.n]});
   renderPlan();renderPeople();renderHouse();renderAll();
   if(!ro&&!lsGet('tw-welcomed')){lsSet('tw-welcomed','1');setTimeout(()=>showWelcome(true),500)}
   window.addEventListener('hashchange',show);show();

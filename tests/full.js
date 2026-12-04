@@ -4,12 +4,13 @@ const NAMES={1:'Binoy & Manju',2:'Binu & Tiji',3:'Nikhil & Anu',4:'Pramode & Man
 const res=[];const ck=(n,ok,d='')=>{res.push([ok,n,d]);console.log((ok?'PASS ':'FAIL ')+n+(ok?'':'   -> '+d))};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 let b;
-async function mk({w=390,h=844,dark=false,me=6,welcomed=true}={}){
+async function mk({w=390,h=844,dark=false,me=6,welcomed=true,now='2026-12-01T10:00:00+11:00'}={}){
   const ctx=await b.newContext({viewport:{width:w,height:h},colorScheme:dark?'dark':'light',permissions:['clipboard-read','clipboard-write']});
   const p=await ctx.newPage();p.errs=[];
   p.on('pageerror',e=>p.errs.push(String(e)));
   p.on('console',m=>{if(m.type()==='error'&&!/ERR_FAILED|Failed to load resource/.test(m.text()))p.errs.push(m.text())});
   await p.addInitScript(([me,wl])=>{if(wl)localStorage.setItem('tw-welcomed','1');if(me)localStorage.setItem('tw-me',String(me))},[me,welcomed]);
+  if(now)await p.clock.setFixedTime(new Date(now));
   await L.setup(p);return p}
 const go=async(p,hash)=>{await p.goto('http://localhost:5000/#'+hash);await p.waitForTimeout(1500)};
 const sub=async p=>{await p.click('.sheet button[type=submit]');await p.waitForTimeout(900)};
@@ -479,6 +480,87 @@ await L.clear();await L.seed('eta','9',{plan:'9 pm'});await L.seed('eta','7',{pl
 p=await mk({me:9});await go(p,'mine');
 ck('S19 nobody within 45 min: note hidden',(await p.locator('.tog').count())===0);
 await p.close();
+
+// ============ S20 pages change as the days pass ============
+await L.clear();
+await L.seed('eta','9',{plan:'Around 8.00 - 9 pm'});
+await L.seed('eta','4',{plan:'6:45 pm - 7:15 pm'});
+await L.seed('bring','t1',{cat:'kit',what:'Chaaya Pathram',who:6,qty:'1',notes:'',packed:true,cost:0,ts:1});
+await L.seed('bring','t2',{cat:'kit',what:'Arippa',who:6,qty:'',notes:'',packed:false,cost:0,ts:2});
+await L.seed('expenses','x1',{what:'House',amount:900,paidBy:6,cat:'Accommodation',split:'all',notes:'',ts:1});
+const at20=async(now,hash,opt={})=>{const q=await mk({now,...opt});await go(q,hash);return q};
+const cdT=async q=>(await q.innerText('#cd')).replace(/\s+/g,' ').trim();
+// Overview banner across the trip
+for(const [now,want] of [['2026-12-01T10:00:00+11:00','3 days to go'],['2026-12-03T10:00:00+11:00','Tomorrow'],['2026-12-04T09:00:00+11:00','check-in from 2 PM'],['2026-12-04T15:00:00+11:00','check-in is open'],['2026-12-04T19:30:00+11:00',"We're here!"],['2026-12-05T09:00:00+11:00','Next Breakfast · 10 AM'],['2026-12-06T08:45:00+11:00','Checkout 11 AM 2 h 15 m left'],['2026-12-06T13:00:00+11:00','Thank you']]){
+  p=await at20(now,'trip');const t=await cdT(p);ck(`S20 Overview banner at ${now.slice(5,16)}: "${want}"`,t.includes(want),t);await p.close();
+}
+// Plan: Now / Next / past
+p=await at20('2026-12-05T10:30:00+11:00','plan');
+ck('S20 Plan on Saturday 10:30: Breakfast is Now, Explore Heyfield is Next',await p.locator('#planBox li.now:has-text("Breakfast") .pill.now').count()===1&&await p.locator('#planBox li.next:has-text("Explore Heyfield") .pill.nxt').count()===1);
+ck('S20 Plan: Friday items are greyed as past',await p.locator('#planBox li.past:has-text("Check-in opens")').count()===1&&await p.locator('#planBox li.past').count()===5);
+ck('S20 Plan: no console errors',p.errs.length===0,p.errs.join('|'));await p.close();
+p=await at20('2026-12-01T10:00:00+11:00','plan');
+ck('S20 Plan before the trip: nothing past, Check-in is Next',await p.locator('#planBox li.past,#planBox li.now').count()===0&&await p.locator('#planBox li.next:has-text("Check-in opens")').count()===1);await p.close();
+p=await at20('2026-12-06T13:00:00+11:00','plan');
+ck('S20 Plan after checkout: everything done',await p.locator('#planBox li.past').count()===16&&await p.locator('text=All done. Thank you!').count()===1);await p.close();
+// My trip
+p=await at20('2026-12-04T19:30:00+11:00','mine');
+let mt=await p.innerText('#mineBox');
+ck('S20 My trip Friday evening: Tonight card, still Before you arrive, no Everyone brings',mt.includes('Tonight')&&mt.includes('Before you arrive')&&!mt.includes('Everyone brings'),mt.slice(0,200));await p.close();
+p=await at20('2026-12-05T09:00:00+11:00','mine');mt=await p.innerText('#mineBox');
+ck('S20 My trip Saturday: Today card with the walk, no packing',mt.includes('Today')&&mt.includes('Blores Hill')&&!mt.includes('Before you arrive')&&!mt.includes("What I'm bringing"),mt.slice(0,200));await p.close();
+p=await at20('2026-12-06T08:45:00+11:00','mine');mt=await p.innerText('#mineBox');
+ck('S20 My trip Sunday: leaving checklist with take-home items',mt.includes('Before you leave')&&mt.includes('Take home what you brought')&&mt.includes('Chaaya Pathram')&&mt.includes('Arippa')&&mt.includes('This morning'),mt.slice(0,300));
+await p.locator('#mineBox label.mrow:has-text("Arippa") input').check();await p.waitForTimeout(200);await p.reload();await p.waitForTimeout(1500);
+ck('S20 My trip Sunday: take-home ticks are remembered',await p.locator('#mineBox label.mrow.done:has-text("Arippa")').count()===1);
+await go(p,'bring');
+ck('S20 What to bring? Sunday: take-home card at top, same ticks',await p.locator('#bringBox .card.hl:has-text("Take home what you brought") label.mrow.done:has-text("Arippa")').count()===1);await p.close();
+p=await at20('2026-12-06T13:00:00+11:00','mine');await p.waitForTimeout(500);mt=await p.innerText('#mineBox');
+ck('S20 My trip after checkout: you are owed, with payments',mt.includes('You are owed $800.00')&&(await p.locator('#mineBox .xfer').count())===8,mt.slice(0,200));await p.close();
+// Route
+p=await at20('2026-12-04T19:30:00+11:00','route');let rr=await p.innerText('#routeNow');
+ck('S20 Route Friday 7:30 PM: Sree still on the road, Pramode arrived',rr.includes('Still on the road')&&rr.includes(NAMES[9])&&!rr.includes(NAMES[4]),rr);await p.close();
+p=await at20('2026-12-05T09:00:00+11:00','route');rr=await p.innerText('#routeNow');
+ck('S20 Route Saturday: Glenmaggie Weir directions',rr.includes('Glenmaggie Weir')&&await p.locator('#routeNow a[href*="Glenmaggie"]').count()===1,rr);await p.close();
+p=await at20('2026-12-06T12:00:00+11:00','route');rr=await p.innerText('#routeNow');
+ck('S20 Route Sunday: driving home tips',rr.includes('Driving home'),rr);await p.close();
+p=await at20('2026-12-01T10:00:00+11:00','route');
+ck('S20 Route before the trip: no extra card',(await p.innerText('#routeNow')).trim()==='');await p.close();
+// Food
+p=await at20('2026-12-05T13:00:00+11:00','food');
+ck('S20 Food Saturday 1 PM: Lunch is Now, breakfast past',await p.locator('.kcard.now:has(h4:text-is("Lunch"))').count()===1&&await p.locator('.kcard.past:has(h4:text-is("Breakfast"))').count()===1);await p.close();
+p=await at20('2026-12-05T14:00:00+11:00','food');
+ck('S20 Food Saturday 2 PM: tea is Next',await p.locator('.kcard.next:has(h4:text-is("1 mtr tea and snacks")) .pill.nxt').count()===1);await p.close();
+p=await at20('2026-12-06T08:00:00+11:00','food');
+ck('S20 Food Sunday: breakfast says finish the fridge',await p.locator('.kcard:has-text("Finish whatever is left in the fridge.")').count()===1);await p.close();
+// Bring
+p=await at20('2026-12-04T09:00:00+11:00','bring');
+ck('S20 What to bring? Friday: still-to-pack count',await p.locator('#bringBox .card.hl:has-text("1 of your 2 items still to pack")').count()===1);
+const order=await p.evaluate(()=>[...document.querySelectorAll('.cat')].find(c=>c.textContent.includes('Arippa')).querySelectorAll('.item .tx b')).catch(()=>null);
+const ord=await p.evaluate(()=>{const c=[...document.querySelectorAll('.cat')].find(c=>c.textContent.includes('Arippa'));return[...c.querySelectorAll('.item .tx b')].map(b=>b.textContent)});
+ck('S20 What to bring? Friday: unpacked items first',ord[0]==='Arippa'&&ord[1]==='Chaaya Pathram',JSON.stringify(ord));await p.close();
+p=await at20('2026-12-04T20:00:00+11:00','bring');
+ck("S20 What to bring? Friday evening: soft note",await p.locator("#bringBox .card.hl:has-text(\"We're at the house\")").count()===1);await p.close();
+// House
+p=await at20('2026-12-05T09:00:00+11:00','house');await p.waitForTimeout(800);
+ck('S20 House Saturday: today highlighted in the weather, walk note',await p.locator('.wx-d.today:has-text("Today")').count()===1&&await p.locator('.wx-d.today:has-text("Walk at 7:30 AM")').count()===1);
+ck('S20 House Saturday: bedtime card',(await p.innerText('#houseNow')).includes('Bedtime is 10 PM'));await p.close();
+p=await at20('2026-12-06T08:00:00+11:00','house');
+ck('S20 House Sunday: checkout card',(await p.innerText('#houseNow')).includes('Checkout today'));await p.close();
+// Expenses
+p=await at20('2026-12-05T15:00:00+11:00','money');
+ck('S20 Expenses Saturday: receipt nudge',(await p.innerText('#moneyTop')).includes('Paid for something today?'));await p.close();
+p=await at20('2026-12-06T09:00:00+11:00','money');
+ck('S20 Expenses Sunday: Settle up today is at the top',(await p.locator('#moneyTop .card:has(h2:text-is("Settle up today"))').count())===1&&(await p.locator('#moneyMid h2:text-is("Settle up")').count())===0);
+ck('S20 no console errors',p.errs.length===0,p.errs.join('|'));await p.close();
+p=await at20('2026-12-02T09:00:00+11:00','money');
+ck('S20 Expenses before the trip: settle up stays in place, no nudge',(await p.locator('#moneyMid h2:text-is("Settle up")').count())===1&&!(await p.innerText('#moneyTop')).includes('Paid for something'));await p.close();
+// phones and dark mode on a trip day
+for(const [w,dark] of [[360,false],[390,true],[1200,false]]){
+  p=await mk({w,dark,now:'2026-12-05T10:30:00+11:00'});
+  let ov=0;for(const hsh of ['trip','plan','mine','route','food','bring','house','money']){await go(p,hsh);ov=Math.max(ov,await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth))}
+  ck(`S20 Saturday at ${w}px${dark?' dark':''}: no sideways scroll beyond the known 8px, no errors`,ov<=8&&p.errs.length===0,ov+' '+p.errs.join('|'));await p.close();
+}
 
 // ============ S11 security rules, hit directly with no sign-in ============
 const put=async(path,body)=>{const r=await fetch(`${BASE}/${path}`,{method:'PATCH',headers:{'content-type':'application/json'},body:JSON.stringify({fields:Object.fromEntries(Object.entries(body).map(([k,v])=>[k,toV(v)]))})});return r.status};
