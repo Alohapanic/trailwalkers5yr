@@ -19,7 +19,7 @@ npm test
 - S2 Food board (days, read-only, phone swipe with peek, laptop columns)
 - S3 Route arrival times
 - S4 Expenses (splits, costed items, validation, edit, delete, fewest-payment settle-up)
-- S5 My trip and Copy summary
+- S5 My trip and its Route button
 - S6 older data still works
 - S7 every page at 360, 390, 768, 1200 px and dark mode
 - S8 menu behaviour, S9 The house, S10 two phones in sync

@@ -726,18 +726,6 @@ const EVERYONE=['Enough clothes for two nights','Trail walking shoes for the Sat
 const packGet=()=>{try{return JSON.parse(lsGet('tw-pack')||'{}')}catch(e){return{}}};
 const packSet=o=>lsSet('tw-pack',JSON.stringify(o));
 const mineItems=()=>S.bring.filter(i=>+i.who===me).sort((a,b)=>(a.ts||0)-(b.ts||0));
-function summaryText(){
-  const e=S.eta[me]||{},it=mineItems();
-  const L=['TrailWalkers 5th anniversary, Heyfield',FB[me].name,'Fri 4 Dec to Sun 6 Dec. The Lodge, 66 Temple St, Heyfield VIC 3858.','','Friday dinner: have it on the way, then come.',e.plan?'Arriving: '+e.plan:'Arrival time: not added yet','',"I'm bringing:"];
-  if(it.length)it.forEach(i=>L.push('- '+i.what+(i.qty?' ('+i.qty+')':'')));else L.push('- nothing picked yet');
-  L.push('','Everyone brings: '+EVERYONE.map(x=>x.charAt(0).toLowerCase()+x.slice(1)).join(', ')+'.');
-  return L.join('\n');
-}
-async function copySummary(){
-  const t=summaryText();
-  try{await navigator.clipboard.writeText(t);toast('Summary copied. Paste it into WhatsApp.')}
-  catch(e){openSheet({title:'Copy this text',saveLabel:'Done',done:null,fields:[{key:'t',label:'Summary',type:'textarea',rows:10,value:t}],onSave:()=>{}});setTimeout(()=>{const x=document.getElementById('f-t');if(x){x.focus();x.select()}},60)}
-}
 function everyoneCard(){
   const st=packGet(),n=EVERYONE.filter(x=>st[x]).length;
   return h('div',{class:'card'},
@@ -750,7 +738,7 @@ function everyoneCard(){
 }
 function renderMine(){
   const box=$('mineBox');box.replaceChildren();
-  box.append(h('div',{class:'sec-h'},h('h2',{style:'font-size:2rem'},'My trip'),me?h('button',{class:'btn pri',type:'button',onclick:copySummary},'Copy summary'):null));
+  box.append(h('div',{class:'sec-h'},h('h2',{style:'font-size:2rem'},'My trip'),h('a',{class:'btn pri',href:'#route'},'Route')));
   if(!me)box.append(h('div',{class:'card'},h('p',null,'Pick your family to see what you are bringing, your meals and your arrival time.'),h('div',{class:'btns'},h('button',{class:'btn pri',type:'button',onclick:()=>askFamily(()=>{})},'Pick your family'))));
   else box.append(h('p',{class:'who',style:'font-size:1.1rem'},badge(me),FB[me].name));
   const e=S.eta[me]||{};
