@@ -408,6 +408,7 @@ tfoot td{font-weight:700;border-top:2px solid var(--line)}
         <p class="tip">Friday: have dinner on the way, then come. The host has confirmed a kitchen is available for us on the first floor.</p>
         <p class="tip"><span>Saturday dinner is delivered from Melbourne, so we need a head count of <span data-n="people">30</span>.</span></p>
         <p class="tip">Bedtime is 10 PM both nights. No two people from the same family in one room.</p>
+        <p class="tip"><span>Sunday: some of us are visiting <a href="https://www.google.com/maps/dir/?api=1&amp;destination=6+Oliphant+Ct+Mulgrave+VIC+3170" target="_blank" rel="noopener">Sunil &amp; Diana's home</a> in Mulgrave on the way back, reaching between 2 and 3:30 PM.</span></p>
       </div>
     </div>
   </section>
@@ -426,6 +427,13 @@ tfoot td{font-weight:700;border-top:2px solid var(--line)}
         <a class="btn" target="_blank" rel="noopener" href="https://maps.apple.com/?daddr=66+Temple+St,+Heyfield+VIC+3858">Apple Maps</a>
         <button class="btn" id="copyAddr" type="button">Copy address</button>
       </div>
+    </div>
+    <div class="card" id="sdCard">
+      <div class="label">Sunday afternoon</div>
+      <h2>Sunil &amp; Diana's home</h2>
+      <p class="addr">6 Oliphant Ct<br>Mulgrave VIC 3170</p>
+      <p>Some of us are stopping here on the way back on Sunday 6 Dec. Aim to reach between 2 and 3:30 PM.</p>
+      <div class="btns"><a class="btn pri" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&amp;destination=6+Oliphant+Ct+Mulgrave+VIC+3170">Directions in Google Maps</a></div>
     </div>
     <div class="grid">
       <div class="card">
@@ -580,7 +588,8 @@ const SCHEDULE=[
     ['Wake up at will','Slow morning',''],
     ['Breakfast','Bread, eggs, butter, jam, bananas','Finish whatever is left in the fridge.'],
     ['Before 11','Cleaning','Everyone pitches in so the house is left better than we found it.'],
-    ['11 AM','Checkout','Check the rooms, the fridge and the car park for left-behind things.']
+    ['11 AM','Checkout','Check the rooms, the fridge and the car park for left-behind things.'],
+    ['2 to 3:30 PM',"Visit Sunil & Diana's home",'6 Oliphant Ct, Mulgrave VIC 3170. Some of us are stopping there on the way back. Aim to reach between 2 and 3:30 PM.','',{href:'https://www.google.com/maps/dir/?api=1&destination=6+Oliphant+Ct+Mulgrave+VIC+3170',label:'Directions in Google Maps'}]
   ]}
 ];
 const AMEN=[
@@ -780,8 +789,8 @@ function renderMine(){
   if(ph==='friEve')box.append(tonightCard());
   if(ph==='sat')box.append(dayCard(1,'Today'));
   if(ph==='sun'){box.append(leaveCard());box.append(dayCard(2,'This morning'))}
-  if(ph==='after'){box.append(owedCard()||h('div',{class:'card'},h('p',null,'Pick your family to see what you owe or are owed.')));return}
-  if(ph==='sat'||ph==='sun')return;
+  if(ph==='after'){box.append(visitCard());box.append(owedCard()||h('div',{class:'card'},h('p',null,'Pick your family to see what you owe or are owed.')));return}
+  if(ph==='sat'||ph==='sun'){box.append(visitCard());return}
   const e=S.eta[me]||{};
   box.append(h('div',{class:'card'},h('h2',null,'Before you arrive'),h('p',null,'Have dinner on the way, then come.'),togetherBox(),roadBox(),
     me?h('p',null,h('b',null,'My arrival: '),e.plan||h('span',{class:'muted'},'not added yet')):null,
@@ -801,6 +810,7 @@ function renderMine(){
         h('div',{class:'btns'},h('a',{class:'btn',href:'#bring'},'Open What to bring?'))));
     }
   }
+  box.append(visitCard());
   if(ph!=='friEve')box.append(everyoneCard());
   
 }
@@ -821,7 +831,7 @@ function renderOverview(){
 
 function renderPlan(){
   const box=$('planBox');box.replaceChildren();const T=timeline(),ph=phase();
-  box.append(h('div',{class:'sec-h'},h('h2',{style:'font-size:2rem'},'What are we doing?'),h('span',{class:'muted'},ph==='after'?'All done. Thank you!':'Friday to Sunday')));
+  box.append(h('div',{class:'sec-h'},h('h2',{style:'font-size:2rem'},'What are we doing?'),h('span',{class:'muted'},ph==='after'&&Date.now()>=at(6,'15:30')?'All done. Thank you!':'Friday to Sunday')));
   SCHEDULE.forEach((d,di)=>{
     box.append(h('div',{class:'day'},
       h('div',{class:'day-h'},h('h2',null,d.d),h('span',null,d.s)),
@@ -1132,7 +1142,7 @@ function drawTrail(){
 
 /* ---------- trip clock: what each page shows as the days pass (Melbourne time, AEDT +11) ---------- */
 const at=(day,hm)=>Date.parse(`2026-12-${String(day).padStart(2,'0')}T${hm}:00+11:00`);
-const SCHED_AT=[['14:00','17:00','20:00','22:00'],['07:30','10:00','11:30','12:30','16:00','18:00','20:00','22:00'],['07:00','08:30','10:00','11:00']];
+const SCHED_AT=[['14:00','17:00','20:00','22:00'],['07:30','10:00','11:30','12:30','16:00','18:00','20:00','22:00'],['07:00','08:30','10:00','11:00','14:00']];
 const MEAL_AT=[['17:00'],['10:00','12:30','16:00','20:00'],['08:30']];
 function phase(t=Date.now()){
   if(t<at(4,'00:00'))return'before';
@@ -1146,7 +1156,7 @@ function timeline(t=Date.now()){
   const list=[];SCHEDULE.forEach((d,di)=>d.items.forEach((it,ii)=>list.push({di,ii,at:at(4+di,SCHED_AT[di][ii]),when:it[0],t:it[1]})));
   let cur=null,nxt=null;
   for(const x of list){if(x.at<=t)cur=x;else{nxt=x;break}}
-  if(t<at(4,'14:00')||t>=at(6,'12:00'))cur=null;
+  if(t<at(4,'14:00')||t>=at(6,'15:30')||(cur&&cur.t==='Checkout'&&t>=at(6,'12:00')))cur=null;
   const state=x=>x===cur?'now':x===nxt?'next':x.at<=t?'past':'';
   return{list,cur,nxt,state};
 }
@@ -1195,6 +1205,12 @@ function owedCard(){
     xs.map(x=>h('div',{class:'xfer'},who(x.from),'pays',who(x.to),h('span',{class:'a num'},fmt(x.v)))),
     h('div',{class:'btns'},h('a',{class:'btn',href:'#money'},'Open Expenses')));
 }
+function visitCard(){
+  if(Date.now()>=at(6,'15:30'))return null;
+  return h('div',{class:'card'},h('div',{class:'label'},'Sunday afternoon'),h('h2',null,"Sunil & Diana's home"),
+    h('p',{class:'addr'},'6 Oliphant Ct, Mulgrave VIC 3170'),h('p',null,'Some of us are stopping at their home on the way back. Aim to reach between 2 and 3:30 PM.'),
+    h('div',{class:'btns'},h('a',{class:'btn',target:'_blank',rel:'noopener',href:'https://www.google.com/maps/dir/?api=1&destination=6+Oliphant+Ct+Mulgrave+VIC+3170'},'Directions in Google Maps')));
+}
 function tonightCard(){
   return dayCard(0,'Tonight');
 }
@@ -1218,7 +1234,7 @@ function routeNow(){
         h('a',{class:'btn',target:'_blank',rel:'noopener',href:'https://www.alltrails.com/en-gb/trail/australia/victoria/blores-hill-tramway?sh=jookry'},'Walk on AllTrails'))));
   }else if(ph==='sun'||(ph==='after'&&t<at(7,'00:00'))){
     box.append(h('div',{class:'card hl'},h('h2',null,'Driving home'),
-      h('ol',{class:'steps'},['Checkout is by 11 AM. Check the car park before you go.','Melbourne is about 2.5 hours away. Take a break on the way.','Expect heavier traffic into Melbourne on Sunday afternoon.','Message the group when you are home safe.'].map(x=>h('li',null,h('span',null,x))))));
+      h('ol',{class:'steps'},['Checkout is by 11 AM. Check the car park before you go.','Melbourne is about 2.5 hours away. Take a break on the way.',"Visiting Sunil & Diana? Aim to reach between 2 and 3:30 PM.",'Expect heavier traffic into Melbourne on Sunday afternoon.','Message the group when you are home safe.'].map(x=>h('li',null,h('span',null,x))))));
   }
 }
 /* The house: tonight's rule and checkout day */
@@ -1244,6 +1260,7 @@ function countdown(){
   else if(ph==='friEve')el.append(h('b',null,"We're here!"),'Songs tonight · bed at 10');
   else if(ph==='sat'){const n=timeline(now).nxt;el.append(h('b',null,'Next'),n?`${n.t} · ${n.when}`:'Enjoy the day')}
   else if(ph==='sun'){const m=Math.max(0,Math.ceil((at(6,'11:00')-now)/60e3));el.append(h('b',null,'Checkout 11 AM'),(m>=60?Math.floor(m/60)+' h ':'')+(m%60)+' m left')}
+  else if(now<at(6,'15:30'))el.append(h('b',null,now<at(6,'14:00')?'Next':'Now'),"Sunil & Diana's home · 2 to 3:30 PM");
   else el.append(h('b',null,'Thank you'),'for five great years');
 }
 
@@ -1257,7 +1274,7 @@ function show(){
   if(id==='house')maybeWeather();
   if(id==='trip')maybeHomeWeather();
   window.scrollTo(0,0);
-  if(id==='plan'&&phase()!=='before'&&phase()!=='after'){const li=document.querySelector('#planBox li.now')||document.querySelector('#planBox li.next');if(li)setTimeout(()=>li.scrollIntoView({block:'center'}),60)}
+  if(id==='plan'&&phase()!=='before'&&Date.now()<at(6,'15:30')){const li=document.querySelector('#planBox li.now')||document.querySelector('#planBox li.next');if(li)setTimeout(()=>li.scrollIntoView({block:'center'}),60)}
   if(id==='food'){const c=document.querySelector('#mealBox .kcard.now,#mealBox .kcard.next');const b=$('mealBox');if(c&&b.scrollWidth>b.clientWidth){const col=c.closest('.kcol');b.scrollLeft=col.offsetLeft-b.offsetLeft}}
 }
 function init(){

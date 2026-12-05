@@ -491,7 +491,7 @@ await L.seed('expenses','x1',{what:'House',amount:900,paidBy:6,cat:'Accommodatio
 const at20=async(now,hash,opt={})=>{const q=await mk({now,...opt});await go(q,hash);return q};
 const cdT=async q=>(await q.innerText('#cd')).replace(/\s+/g,' ').trim();
 // Overview banner across the trip
-for(const [now,want] of [['2026-12-01T10:00:00+11:00','3 days to go'],['2026-12-03T10:00:00+11:00','Tomorrow'],['2026-12-04T09:00:00+11:00','check-in from 2 PM'],['2026-12-04T15:00:00+11:00','check-in is open'],['2026-12-04T19:30:00+11:00',"We're here!"],['2026-12-05T09:00:00+11:00','Next Breakfast · 10 AM'],['2026-12-06T08:45:00+11:00','Checkout 11 AM 2 h 15 m left'],['2026-12-06T13:00:00+11:00','Thank you']]){
+for(const [now,want] of [['2026-12-01T10:00:00+11:00','3 days to go'],['2026-12-03T10:00:00+11:00','Tomorrow'],['2026-12-04T09:00:00+11:00','check-in from 2 PM'],['2026-12-04T15:00:00+11:00','check-in is open'],['2026-12-04T19:30:00+11:00',"We're here!"],['2026-12-05T09:00:00+11:00','Next Breakfast · 10 AM'],['2026-12-06T08:45:00+11:00','Checkout 11 AM 2 h 15 m left'],['2026-12-06T13:00:00+11:00',"Next Sunil & Diana's home · 2 to 3:30 PM"],['2026-12-06T14:30:00+11:00',"Now Sunil & Diana's home"],['2026-12-06T16:00:00+11:00','Thank you']]){
   p=await at20(now,'trip');const t=await cdT(p);ck(`S20 Overview banner at ${now.slice(5,16)}: "${want}"`,t.includes(want),t);await p.close();
 }
 // Plan: Now / Next / past
@@ -501,8 +501,8 @@ ck('S20 Plan: Friday items are greyed as past',await p.locator('#planBox li.past
 ck('S20 Plan: no console errors',p.errs.length===0,p.errs.join('|'));await p.close();
 p=await at20('2026-12-01T10:00:00+11:00','plan');
 ck('S20 Plan before the trip: nothing past, Check-in is Next',await p.locator('#planBox li.past,#planBox li.now').count()===0&&await p.locator('#planBox li.next:has-text("Check-in opens")').count()===1);await p.close();
-p=await at20('2026-12-06T13:00:00+11:00','plan');
-ck('S20 Plan after checkout: everything done',await p.locator('#planBox li.past').count()===16&&await p.locator('text=All done. Thank you!').count()===1);await p.close();
+p=await at20('2026-12-06T16:00:00+11:00','plan');
+ck('S20 Plan after the Sunday visit: everything done',await p.locator('#planBox li.past').count()===17&&await p.locator('text=All done. Thank you!').count()===1);await p.close();
 // My trip
 p=await at20('2026-12-04T19:30:00+11:00','mine');
 let mt=await p.innerText('#mineBox');
@@ -581,6 +581,29 @@ const late=await p.evaluate(()=>[...document.querySelectorAll('#melHrs .hr .t')]
 ck('S21 after 9 PM: shows from Now through to 9 PM tomorrow',late[0]==='Now'&&late[late.length-1]==='9 PM'&&late.length===24,JSON.stringify([late[0],late[late.length-1],late.length]));await p.close();
 p=await mk({now:'2026-12-01T10:20:00+11:00'});await p.route('**/api.open-meteo.com/**',r=>r.abort());await go(p,'trip');
 ck('S21 weather down: chip and Melbourne card stay hidden, page still works',await p.locator('#wxChip[hidden]').count()===1&&await p.locator('#melWx[hidden]').count()===1&&(await cdT(p)).includes('days to go'));await p.close();
+
+// ============ S22 Sunday visit to Sunil & Diana's home ============
+const SD='https://www.google.com/maps/dir/?api=1&destination=6+Oliphant+Ct+Mulgrave+VIC+3170';
+p=await mk();await go(p,'plan');
+ck("S22 Plan: Sunday has the visit, 2 to 3:30 PM, with directions",await p.locator(`.day:has(h2:text-is("Sunday 6 Dec")) li:has-text("Visit Sunil & Diana's home"):has-text("2 to 3:30 PM") a[href="${SD}"]`).count()===1);
+await go(p,'route');
+ck("S22 Route: Sunil & Diana card with address and directions",await p.locator(`#sdCard:has-text("6 Oliphant Ct"):has-text("Mulgrave VIC 3170"):has-text("between 2 and 3:30 PM") a[href="${SD}"]`).count()===1);
+await go(p,'trip');
+ck("S22 Overview: Good to know mentions the visit with a map link",await p.locator(`.tip:has-text("Sunil & Diana's home"):has-text("2 and 3:30 PM") a[href="${SD}"]`).count()===1);
+await go(p,'mine');
+ck("S22 My trip before the trip: visit card with address",await p.locator(`#mineBox .card:has-text("Sunil & Diana's home"):has-text("6 Oliphant Ct, Mulgrave VIC 3170") a[href="${SD}"]`).count()===1);
+await go(p,'plan');ck('S22 Plan: visit shows the address',await p.locator('#planBox li:has-text("6 Oliphant Ct, Mulgrave VIC 3170")').count()===1);
+ck('S22 no console errors',p.errs.length===0,p.errs.join('|'));await p.close();
+p=await mk({now:'2026-12-06T14:30:00+11:00'});await go(p,'plan');
+ck('S22 Plan Sunday 2:30 PM: the visit is Now, checkout is past',await p.locator("#planBox li.now:has-text(\"Visit Sunil & Diana's home\")").count()===1&&await p.locator('#planBox li.past:has-text("Checkout")').count()===1);
+await go(p,'mine');
+ck('S22 My trip Sunday afternoon: visit card above the settle-up',await p.evaluate(()=>{const t=document.getElementById('mineBox').innerText;const a=t.indexOf("Sunil & Diana"),b=t.search(/You (owe|are)/);return a>=0&&b>a}));
+await go(p,'route');
+ck('S22 Route Sunday: driving-home tips mention the visit',(await p.innerText('#routeNow')).includes('Visiting Sunil & Diana?'));await p.close();
+p=await mk({now:'2026-12-06T16:00:00+11:00'});await go(p,'mine');
+ck('S22 My trip after 3:30 PM Sunday: visit card gone',await p.locator('#mineBox:has-text("Sunil & Diana")').count()===0);await p.close();
+p=await mk({now:'2026-12-05T09:00:00+11:00'});await go(p,'mine');
+ck('S22 My trip Saturday: visit card shown',await p.locator('#mineBox .card:has-text("Sunil & Diana")').count()===1);await p.close();
 
 // ============ S11 security rules, hit directly with no sign-in ============
 const put=async(path,body)=>{const r=await fetch(`${BASE}/${path}`,{method:'PATCH',headers:{'content-type':'application/json'},body:JSON.stringify({fields:Object.fromEntries(Object.entries(body).map(([k,v])=>[k,toV(v)]))})});return r.status};
