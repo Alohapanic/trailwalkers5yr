@@ -562,6 +562,22 @@ for(const [w,dark] of [[360,false],[390,true],[1200,false]]){
   ck(`S20 Saturday at ${w}px${dark?' dark':''}: no sideways scroll beyond the known 8px, no errors`,ov<=8&&p.errs.length===0,ov+' '+p.errs.join('|'));await p.close();
 }
 
+// ============ S21 Overview weather: Heyfield chip, Melbourne hourly ============
+p=await mk({now:'2026-12-01T10:20:00+11:00'});await go(p,'trip');
+const chip=await p.innerText('#wxChip').catch(()=>'');
+ck('S21 Overview shows a Heyfield weather chip for today',await p.locator('#wxChip:not([hidden])').count()===1&&chip.includes('Heyfield')&&chip.includes('18°')&&chip.includes('23°/9°')&&chip.includes('rain 20%'),chip.replace(/\n/g,' '));
+const hrs=await p.evaluate(()=>[...document.querySelectorAll('#melHrs .hr')].map(x=>x.querySelector('.t').textContent));
+ck('S21 Melbourne hourly: 24 hours starting Now, then 11 AM',hrs.length===24&&hrs[0]==='Now'&&hrs[1]==='11 AM'&&hrs[2]==='12 PM',JSON.stringify(hrs.slice(0,4)));
+ck('S21 Melbourne card visible with heading',await p.locator('#melWx:not([hidden]) h2:text-is("Melbourne, hour by hour")').count()===1);
+ck('S21 no console errors',p.errs.length===0,p.errs.join('|'));await p.close();
+for(const [w,dark] of [[360,false],[390,true],[1200,false]]){
+  p=await mk({w,dark,now:'2026-12-01T10:20:00+11:00'});await go(p,'trip');
+  const ov=await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth);
+  ck(`S21 Overview with weather at ${w}px${dark?' dark':''}: no sideways page scroll beyond 8px`,ov<=8,String(ov));await p.close();
+}
+p=await mk({now:'2026-12-01T10:20:00+11:00'});await p.route('**/api.open-meteo.com/**',r=>r.abort());await go(p,'trip');
+ck('S21 weather down: chip and Melbourne card stay hidden, page still works',await p.locator('#wxChip[hidden]').count()===1&&await p.locator('#melWx[hidden]').count()===1&&(await cdT(p)).includes('days to go'));await p.close();
+
 // ============ S11 security rules, hit directly with no sign-in ============
 const put=async(path,body)=>{const r=await fetch(`${BASE}/${path}`,{method:'PATCH',headers:{'content-type':'application/json'},body:JSON.stringify({fields:Object.fromEntries(Object.entries(body).map(([k,v])=>[k,toV(v)]))})});return r.status};
 const toV=v=>v===null?{nullValue:null}:typeof v==='string'?{stringValue:v}:typeof v==='boolean'?{booleanValue:v}:typeof v==='number'?(Number.isInteger(v)?{integerValue:String(v)}:{doubleValue:v}):Array.isArray(v)?{arrayValue:{values:v.map(toV)}}:{};

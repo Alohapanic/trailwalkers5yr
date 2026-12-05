@@ -116,6 +116,18 @@ main{padding-block:18px 56px}
 .card h2,.sec h2{font-size:1.65rem;font-weight:700}
 .sec{display:flex;flex-direction:column;gap:12px}
 .sec-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.wxchip{align-self:flex-start;max-width:100%;display:inline-grid;grid-template-columns:auto auto;column-gap:8px;align-items:center;font-size:.85rem;background:var(--surface);border:1px solid var(--line);padding:5px 12px 5px 9px;border-radius:14px;color:var(--ink)}
+.wxchip svg{grid-row:span 2;width:26px;height:26px;color:var(--gold-text)}
+.wxchip .l1{font-weight:600;white-space:nowrap}
+.wxchip .l1 b{font-family:var(--display);font-size:1.1rem;margin-left:4px}
+.wxchip .l2{color:var(--muted);white-space:nowrap;font-size:.8rem}
+.hrs{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:4px;-webkit-overflow-scrolling:touch}
+.hr{flex:none;width:58px;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border-radius:12px;background:var(--bg);font-size:.8rem}
+.hr svg{width:24px;height:24px;color:var(--gold-text)}
+.hr b{font-family:var(--display);font-size:1.15rem}
+.hr .t{font-weight:700}
+.hr .r{color:var(--info)}
+.hr.now{box-shadow:inset 0 0 0 2px var(--gold)}
 .jump{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}
 .jump a{display:flex;flex-direction:column;gap:4px;padding:12px 14px;border-radius:16px;background:var(--surface);text-decoration:none;color:var(--ink);min-height:92px}
 .jump svg{width:26px;height:26px;color:var(--gold-text)}
@@ -347,6 +359,7 @@ tfoot td{font-weight:700;border-top:2px solid var(--line)}
         </div>
         <p class="mal" lang="ml">അഞ്ചാം വാർഷികം</p>
         <div class="cd" id="cd"></div>
+        <div class="wxchip" id="wxChip" hidden></div>
       </div>
       <div class="dates">
         <div class="date"><b>Fri 4 Dec</b><span>check-in from 2 PM</span></div>
@@ -354,6 +367,12 @@ tfoot td{font-weight:700;border-top:2px solid var(--line)}
         <div class="date"><b>Sun 6 Dec</b><span>checkout by 11 AM</span></div>
       </div>
       <div class="trail" id="trail" aria-hidden="true"></div>
+    </div>
+
+    <div class="card" id="melWx" hidden>
+      <div class="sec-h"><h2>Melbourne, hour by hour</h2><span class="muted small" id="melUpd"></span></div>
+      <div class="hrs" id="melHrs"></div>
+      <p class="muted small">Next 24 hours. Rain chance in blue. Forecast from Open-Meteo.</p>
     </div>
 
     <div class="jump" id="jump"></div>
@@ -889,6 +908,35 @@ const WXI={
  fog:'<path d="M4 8h16M3 12h18M5 16h14M8 20h8"/>'
 };
 function wxKind(c){if(c===0)return['sun','Sunny'];if(c<=2)return['part','Partly cloudy'];if(c===3)return['cloud','Cloudy'];if(c===45||c===48)return['fog','Fog'];if(c>=95)return['storm','Thunderstorms'];if(c>=80||(c>=61&&c<=67))return['rain','Rain'];if(c>=51&&c<=57)return['rain','Drizzle'];return['cloud','Cloudy']}
+/* Overview: today's weather chip for Heyfield, hourly forecast for Melbourne */
+const wxIcon=k=>{const s=document.createElement('span');s.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+WXI[k]+'</svg>';return s.firstChild};
+async function getJSON(url){const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),10000);try{const r=await fetch(url,{signal:ctl.signal});if(!r.ok)throw new Error(r.status);return await r.json()}finally{clearTimeout(tm)}}
+let homeWxAt=0;
+function maybeHomeWeather(){if(Date.now()-homeWxAt<30*60e3)return;homeWxAt=Date.now();loadHomeWeather()}
+async function loadHomeWeather(){
+  const chip=$('wxChip');
+  try{
+    const d=await getJSON('https://api.open-meteo.com/v1/forecast?latitude=-37.98&longitude=146.78&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Australia%2FMelbourne&forecast_days=1');
+    const c=d.current,y=d.daily;if(!c||!y)throw 0;
+    const [k,label]=wxKind(c.weather_code);
+    chip.replaceChildren(wxIcon(k),h('span',{class:'l1'},'Heyfield',h('b',{class:'num'},Math.round(c.temperature_2m)+'°')),h('span',{class:'l2 num'},`${Math.round(y.temperature_2m_max[0])}°/${Math.round(y.temperature_2m_min[0])}° · rain ${Math.round(y.precipitation_probability_max[0]||0)}%`));
+    chip.title='Heyfield today: '+label;chip.setAttribute('aria-label',`Heyfield today: ${label}, ${Math.round(c.temperature_2m)} degrees now`);chip.hidden=false;
+  }catch(e){chip.hidden=true;homeWxAt=0}
+  const card=$('melWx');
+  try{
+    const d=await getJSON('https://api.open-meteo.com/v1/forecast?latitude=-37.81&longitude=144.96&hourly=temperature_2m,weather_code,precipitation_probability&timezone=Australia%2FMelbourne&forecast_days=2');
+    const H=d.hourly;if(!H||!H.time)throw 0;
+    const nowKey=new Date().toLocaleString('sv-SE',{timeZone:'Australia/Melbourne'}).slice(0,13).replace(' ','T');
+    let i0=H.time.findIndex(t=>t.slice(0,13)===nowKey);if(i0<0)i0=0;
+    const hrs=H.time.slice(i0,i0+24).map((t,j)=>{const i=i0+j,[k,label]=wxKind(H.weather_code[i]),hr=+t.slice(11,13);
+      return h('div',{class:'hr'+(j===0?' now':''),title:label},h('div',{class:'t'},j===0?'Now':(hr%12||12)+(hr<12?' AM':' PM')),wxIcon(k),h('b',{class:'num'},Math.round(H.temperature_2m[i])+'°'),h('div',{class:'r num'},Math.round(H.precipitation_probability[i]||0)+'%'))});
+    if(!hrs.length)throw 0;
+    $('melHrs').replaceChildren(...hrs);$('melHrs').scrollLeft=0;
+    $('melUpd').textContent='Updated '+new Date().toLocaleTimeString('en-AU',{hour:'numeric',minute:'2-digit',timeZone:'Australia/Melbourne'});
+    card.hidden=false;
+  }catch(e){card.hidden=true;homeWxAt=0}
+}
+
 let wxAt=0;
 function maybeWeather(){if(Date.now()-wxAt<30*60e3)return;wxAt=Date.now();loadWeather()}
 async function loadWeather(){
@@ -1183,6 +1231,7 @@ function houseNow(){
 let tkey='';
 function tick(){
   countdown();
+  if($('v-trip').classList.contains('on'))maybeHomeWeather();
   const t=Date.now(),k=phase(t)+'|'+Math.floor(t/900e3);
   if(k!==tkey){const first=!tkey;tkey=k;if(!first){renderPlan();renderAll()}}
 }
@@ -1205,6 +1254,7 @@ function show(){
   $('curTitle').textContent=TT[id];
   closeDrawer();
   if(id==='house')maybeWeather();
+  if(id==='trip')maybeHomeWeather();
   window.scrollTo(0,0);
   if(id==='plan'&&phase()!=='before'&&phase()!=='after'){const li=document.querySelector('#planBox li.now')||document.querySelector('#planBox li.next');if(li)setTimeout(()=>li.scrollIntoView({block:'center'}),60)}
   if(id==='food'){const c=document.querySelector('#mealBox .kcard.now,#mealBox .kcard.next');const b=$('mealBox');if(c&&b.scrollWidth>b.clientWidth){const col=c.closest('.kcol');b.scrollLeft=col.offsetLeft-b.offsetLeft}}
