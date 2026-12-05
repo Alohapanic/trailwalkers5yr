@@ -372,7 +372,7 @@ tfoot td{font-weight:700;border-top:2px solid var(--line)}
     <div class="card" id="melWx" hidden>
       <div class="sec-h"><h2>Melbourne, hour by hour</h2><span class="muted small" id="melUpd"></span></div>
       <div class="hrs" id="melHrs"></div>
-      <p class="muted small">Next 24 hours. Rain chance in blue. Forecast from Open-Meteo.</p>
+      <p class="muted small">Now until 9 PM. Swipe sideways for later hours. Rain chance in blue. Forecast from Open-Meteo.</p>
     </div>
 
     <div class="jump" id="jump"></div>
@@ -928,7 +928,8 @@ async function loadHomeWeather(){
     const H=d.hourly;if(!H||!H.time)throw 0;
     const nowKey=new Date().toLocaleString('sv-SE',{timeZone:'Australia/Melbourne'}).slice(0,13).replace(' ','T');
     let i0=H.time.findIndex(t=>t.slice(0,13)===nowKey);if(i0<0)i0=0;
-    const hrs=H.time.slice(i0,i0+24).map((t,j)=>{const i=i0+j,[k,label]=wxKind(H.weather_code[i]),hr=+t.slice(11,13);
+    let i1=H.time.findIndex((t,i)=>i>=i0&&t.slice(11,13)==='21');if(i1<0)i1=H.time.length-1;
+    const hrs=H.time.slice(i0,i1+1).map((t,j)=>{const i=i0+j,[k,label]=wxKind(H.weather_code[i]),hr=+t.slice(11,13);
       return h('div',{class:'hr'+(j===0?' now':''),title:label},h('div',{class:'t'},j===0?'Now':(hr%12||12)+(hr<12?' AM':' PM')),wxIcon(k),h('b',{class:'num'},Math.round(H.temperature_2m[i])+'°'),h('div',{class:'r num'},Math.round(H.precipitation_probability[i]||0)+'%'))});
     if(!hrs.length)throw 0;
     $('melHrs').replaceChildren(...hrs);$('melHrs').scrollLeft=0;

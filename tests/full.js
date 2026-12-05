@@ -567,7 +567,8 @@ p=await mk({now:'2026-12-01T10:20:00+11:00'});await go(p,'trip');
 const chip=await p.innerText('#wxChip').catch(()=>'');
 ck('S21 Overview shows a Heyfield weather chip for today',await p.locator('#wxChip:not([hidden])').count()===1&&chip.includes('Heyfield')&&chip.includes('18°')&&chip.includes('23°/9°')&&chip.includes('rain 20%'),chip.replace(/\n/g,' '));
 const hrs=await p.evaluate(()=>[...document.querySelectorAll('#melHrs .hr')].map(x=>x.querySelector('.t').textContent));
-ck('S21 Melbourne hourly: 24 hours starting Now, then 11 AM',hrs.length===24&&hrs[0]==='Now'&&hrs[1]==='11 AM'&&hrs[2]==='12 PM',JSON.stringify(hrs.slice(0,4)));
+ck('S21 Melbourne hourly: from Now (10 AM) to 9 PM, 12 hours',hrs.length===12&&hrs[0]==='Now'&&hrs[1]==='11 AM'&&hrs[11]==='9 PM',JSON.stringify(hrs));
+ck('S21 Melbourne hourly swipes sideways inside its card',await p.evaluate(()=>{const b=document.getElementById('melHrs');return getComputedStyle(b).overflowX==='auto'&&b.scrollWidth>b.clientWidth}));
 ck('S21 Melbourne card visible with heading',await p.locator('#melWx:not([hidden]) h2:text-is("Melbourne, hour by hour")').count()===1);
 ck('S21 no console errors',p.errs.length===0,p.errs.join('|'));await p.close();
 for(const [w,dark] of [[360,false],[390,true],[1200,false]]){
@@ -575,6 +576,9 @@ for(const [w,dark] of [[360,false],[390,true],[1200,false]]){
   const ov=await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth);
   ck(`S21 Overview with weather at ${w}px${dark?' dark':''}: no sideways page scroll beyond 8px`,ov<=8,String(ov));await p.close();
 }
+p=await mk({now:'2026-12-01T22:10:00+11:00'});await go(p,'trip');
+const late=await p.evaluate(()=>[...document.querySelectorAll('#melHrs .hr .t')].map(x=>x.textContent));
+ck('S21 after 9 PM: shows from Now through to 9 PM tomorrow',late[0]==='Now'&&late[late.length-1]==='9 PM'&&late.length===24,JSON.stringify([late[0],late[late.length-1],late.length]));await p.close();
 p=await mk({now:'2026-12-01T10:20:00+11:00'});await p.route('**/api.open-meteo.com/**',r=>r.abort());await go(p,'trip');
 ck('S21 weather down: chip and Melbourne card stay hidden, page still works',await p.locator('#wxChip[hidden]').count()===1&&await p.locator('#melWx[hidden]').count()===1&&(await cdT(p)).includes('days to go'));await p.close();
 
