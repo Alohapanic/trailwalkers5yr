@@ -287,6 +287,14 @@ tfoot td{font-weight:700;border-top:2px solid var(--line)}
 
 /* money */
 .exp{display:grid;grid-template-columns:1fr auto;gap:4px 12px;width:100%;text-align:left;border:0;background:transparent;padding:12px 0;border-top:1px solid var(--line);cursor:pointer}
+.expw{border-top:1px solid var(--line);padding-bottom:10px}
+.expw:first-child{border-top:0}
+.expw .exp{border-top:0}
+.split-t{margin-top:-2px}
+.split{margin-top:8px;padding:10px 12px;border-radius:12px;background:var(--surface2);display:flex;flex-direction:column;gap:6px;font-size:.9rem}
+.split ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.split li{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center}
+.split li .num{font-weight:700}
 .exp:first-child{border-top:0}
 .exp .w1{font-weight:600;overflow-wrap:anywhere}
 .exp .amt{font-family:var(--display);font-weight:700;font-size:1.35rem;text-align:right}
@@ -664,7 +672,7 @@ function settle(net){
 function compute(exps){
   const ids=FAM.map(f=>f.n);
   const paid={},share={};ids.forEach(n=>{paid[n]=0;share[n]=0});
-  let total=0,k=0;const byCat={};
+  let total=0,k=0;const byCat={},per=new Map();
   for(const e of exps){
     const c=Math.round(Number(e.amount)*100);
     if(!(c>0)||!FB[e.paidBy])continue;
@@ -672,11 +680,11 @@ function compute(exps){
     const ps=sel.length?sel:ids;
     paid[e.paidBy]+=c;total+=c;byCat[e.cat||'Other']=(byCat[e.cat||'Other']||0)+c;
     const base=Math.floor(c/ps.length),rem=c-base*ps.length,off=k++%ps.length;
-    ps.forEach((n,i)=>{share[n]+=base+(((i-off+ps.length)%ps.length)<rem?1:0)});
+    const pe={};ps.forEach((n,i)=>{const v=base+(((i-off+ps.length)%ps.length)<rem?1:0);share[n]+=v;pe[n]=v/100});per.set(e,pe);
   }
   const net={};ids.forEach(n=>net[n]=paid[n]-share[n]);
   const d=o=>Object.fromEntries(Object.entries(o).map(([k2,v])=>[k2,v/100]));
-  return{paid:d(paid),share:d(share),net:d(net),total:total/100,byCat:d(byCat),xf:settle(net).map(x=>({from:x.from,to:x.to,v:x.cents/100}))};
+  return{paid:d(paid),share:d(share),net:d(net),total:total/100,byCat:d(byCat),xf:settle(net).map(x=>({from:x.from,to:x.to,v:x.cents/100})),per};
 }
 
 /* ---------- sheet (add / edit form) ---------- */
@@ -732,7 +740,7 @@ function openSheet(cfg){
     }
     const bad=cfg.validate&&cfg.validate(v);if(bad){err.textContent=bad;err.hidden=false;return}
     save.disabled=true;
-    try{await cfg.onSave(v);closeSheet();if(cfg.done!==null)toast(cfg.done||'Saved')}
+    try{await cfg.onSave(v);closeSheet();if(cfg.done!==null)toast((typeof cfg.done==='function'?cfg.done(v):cfg.done)||'Saved')}
     catch(e){err.textContent='Could not save. Check your connection and try again.';err.hidden=false;save.disabled=false}
   });
   sheetEl=h('div',{class:'sheet-back',onclick:e=>{if(e.target===sheetEl)closeSheet()}},form);
@@ -1089,10 +1097,27 @@ function renderMoney(){
   if(!X.length){list.append(h('div',{class:'empty'},'No expenses yet. Tap "Add expense" when you pay for something, like the Costco run or the Saturday dinner.'));return}
   [...X].sort((a,b)=>(b.ts||0)-(a.ts||0)).forEach(e=>{
     const sp=Array.isArray(e.split)&&e.split.length?(e.split.length+' of '+TOT.families+' families'):'All '+TOT.families+' families';
-    list.append(h('button',{class:'exp',type:'button',onclick:()=>{if(ro)return;needMe(()=>{if(e.fromItem){const it=S.bring.find(x=>x.id===e.id);if(it)editItem(it)}else editExp(e)})}},
-      h('span',{class:'w1'},e.what),h('span',{class:'amt num'},fmt(Number(e.amount))),
-      h('span',{class:'m'},h('span',{class:'pill'},e.cat||'Other'),e.fromItem&&h('span',{class:'pill ok'},'From What to bring?'),h('span',{class:'by'},'Paid by',who(e.paidBy)),h('span',null,sp),e.notes&&h('span',null,e.notes))));
+    const key=(e.fromItem?'i:':'e:')+e.id,open=openSplits.has(key);
+    const edit=()=>{if(ro)return;needMe(()=>{if(e.fromItem){const it=S.bring.find(x=>x.id===e.id);if(it)editItem(it)}else editExp(e)})};
+    const tg=h('button',{class:'btn sm split-t',type:'button','aria-expanded':String(open),onclick:()=>{if(openSplits.has(key))openSplits.delete(key);else openSplits.add(key);renderMoney()}},open?'Hide split':'See split');
+    list.append(h('div',{class:'expw'},
+      h('button',{class:'exp',type:'button',onclick:edit},
+        h('span',{class:'w1'},e.what),h('span',{class:'amt num'},fmt(Number(e.amount))),
+        h('span',{class:'m'},h('span',{class:'pill'},e.cat||'Other'),e.fromItem&&h('span',{class:'pill ok'},'From What to bring?'),h('span',{class:'by'},'Paid by',who(e.paidBy)),h('span',null,sp),e.notes&&h('span',null,e.notes))),
+      tg,open?splitPanel(e,t.per.get(e),edit):null));
   });
+}
+const openSplits=new Set();
+function splitPanel(e,pe,edit){
+  if(!pe)return h('div',{class:'split'},h('p',{class:'muted'},'This expense is not counted (no amount or payer).'));
+  const ns=Object.keys(pe).map(Number),vals=ns.map(n=>pe[n]),lo=Math.min(...vals),hi=Math.max(...vals);
+  const each=lo===hi?fmt(lo)+' each':fmt(lo)+' or '+fmt(hi)+' each';
+  const payer=e.paidBy;
+  return h('div',{class:'split'},
+    h('p',null,h('b',null,ns.length===TOT.families?`Split equally between all ${ns.length} families: `:`Split equally between ${ns.length} ${ns.length===1?'family':'families'}: `),each),
+    h('ul',null,FAM.filter(f=>f.n in pe).map(f=>h('li',null,badge(f.n),h('span',{class:'nm'},f.n===payer?h('span',null,h('b',null,f.name),' · own share'):h('span',null,h('b',null,f.name),' owes ',first(payer))),h('span',{class:'num'},fmt(pe[f.n]))))),
+    payer in pe?null:h('p',{class:'muted'},`${FB[payer].name} paid, but is not sharing this cost.`),
+    ro?null:h('div',{class:'btns'},h('button',{class:'btn sm',type:'button',onclick:edit},e.fromItem?'Edit item':'Edit expense')));
 }
 function editExp(e){
   const isNew=!e;e=e||{paidBy:me||0,cat:'Food and drinks',split:'all'};
@@ -1104,7 +1129,7 @@ function editExp(e){
     {key:'split',label:'Shared between',type:'chips',value:e.split,hint:'Leave on Everyone unless only some families use it.'},
     {key:'notes',label:'Notes',value:e.notes||'',max:200,ph:'Receipt reference, what was bought'}
   ],onSave:v=>put('expenses',isNew?null:e.id,{what:v.what,amount:Math.round(parseFloat(v.amount)*100)/100,paidBy:parseInt(v.paidBy,10),cat:v.cat,split:v.split,notes:v.notes,ts:e.ts||Date.now()}),
-  onDelete:isNew?null:()=>del('expenses',e.id),done:isNew?'Expense added':'Saved'});
+  onDelete:isNew?null:()=>del('expenses',e.id),done:v=>{const a=Math.round(parseFloat(v.amount)*100),n=Array.isArray(v.split)&&v.split.length?v.split.length:TOT.families;return(isNew?'Expense added':'Saved')+' · '+fmt(Math.floor(a/n)/100)+' per family'}});
 }
 
 function svg(id){const w=document.createElement('span');w.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ICONS[id]+'</svg>';return w.firstChild}

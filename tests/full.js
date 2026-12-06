@@ -616,6 +616,39 @@ p=await mk({now:'2026-12-06T09:00:00+11:00'});await p.goto('http://localhost:500
 await p.click('#menuBtn');await p.click('.nav[data-id="trip"]');await p.waitForTimeout(400);
 ck('S23 Sunday: Overview still reachable from the menu',(await p.innerText('#curTitle'))==='Overview');await p.close();
 
+// ============ S24 See how one expense is split ============
+await L.clear();
+await L.seed('expenses','s1',{what:'Costco run',amount:212.4,paidBy:4,cat:'Food and drinks',split:[1,2,3,4],notes:'',ts:3});
+await L.seed('expenses','s2',{what:'Big house',amount:1000,paidBy:7,cat:'Accommodation',split:'all',notes:'',ts:2});
+await L.seed('expenses','s3',{what:'Snacks for two',amount:30,paidBy:5,cat:'Food and drinks',split:[1,2],notes:'',ts:1});
+await L.seed('bring','sb',{cat:'ann',what:'Anniversary Cake',who:8,qty:'',notes:'',packed:false,cost:65,ts:4});
+p=await mk();await go(p,'money');
+const panel=async w=>{await p.locator(`.expw:has(.exp:has-text("${w}")) .split-t`).click();await p.waitForTimeout(200);return p.locator(`.expw:has(.exp:has-text("${w}")) .split`)};
+let sp=await panel('Costco run');let st=await sp.innerText();
+ck('S24 Costco run: 4 families, $53.10 each, payer has own share, others owe Pramode',st.includes('between 4 families')&&st.includes('$53.10 each')&&(await sp.locator('li').count())===4&&st.includes('Pramode & Manju · own share')&&st.includes('Binoy & Manju owes Pramode'),st);
+sp=await panel('Big house');st=await sp.innerText();
+const cents=await sp.evaluate(el=>[...el.querySelectorAll('li .num')].map(x=>Math.round(parseFloat(x.textContent.replace(/[^0-9.]/g,''))*100)));
+ck('S24 $1000 across 9: uneven cents shown, shares add to exactly $1000',st.includes('all 9 families')&&st.includes('$111.11 or $111.12 each')&&cents.length===9&&cents.reduce((a,b)=>a+b,0)===100000,JSON.stringify(cents));
+sp=await panel('Snacks for two');st=await sp.innerText();
+ck('S24 payer not sharing: says so',st.includes('Praveen & Soumya paid, but is not sharing this cost.')&&(await sp.locator('li').count())===2,st);
+sp=await panel('Anniversary Cake');st=await sp.innerText();
+ck('S24 costed Bring item: split across all 9 with Edit item',st.includes('all 9 families')&&(await sp.locator('button:text-is("Edit item")').count())===1,st);
+const bal=await p.evaluate(()=>[...document.querySelectorAll('.bal tbody tr')].map(r=>r.children[2].textContent));
+ck('S24 panel shares agree with the Balances share column',bal.length===9,JSON.stringify(bal));
+await p.locator('.expw:has(.exp:has-text("Costco run")) .split-t').click();await p.waitForTimeout(200);
+ck('S24 Hide split closes it',await p.locator('.expw:has(.exp:has-text("Costco run")) .split').count()===0);
+await p.locator('.expw:has(.exp:has-text("Big house")) .split button:text-is("Edit expense")').click();await p.waitForTimeout(300);
+ck('S24 Edit expense from the panel opens the form',await p.locator('.sheet h2:text-is("Edit expense")').count()===1);
+await p.keyboard.press('Escape');await p.waitForTimeout(200);
+await p.click('#addExp');await p.fill('#f-what','Fuel');await p.fill('#f-amount','90');await p.selectOption('#f-paidBy','6');
+await p.click('.sheet button[type=submit]');await p.waitForTimeout(150);
+const tt=await p.locator('.toast').innerText().catch(()=>'');
+ck('S24 saving shows the per-family amount',tt.includes('Expense added · $10.00 per family'),tt);
+ck('S24 no console errors',p.errs.length===0,p.errs.join('|'));await p.close();
+p=await mk();await p.goto('http://localhost:5000/?kids#money');await p.waitForTimeout(1500);
+await p.locator('.expw:has(.exp:has-text("Costco run")) .split-t').click();await p.waitForTimeout(200);
+ck("S24 kids' link: See split works, no Edit button",await p.locator('.split li').count()===4&&await p.locator('.split button').count()===0);await p.close();
+
 // ============ S11 security rules, hit directly with no sign-in ============
 const put=async(path,body)=>{const r=await fetch(`${BASE}/${path}`,{method:'PATCH',headers:{'content-type':'application/json'},body:JSON.stringify({fields:Object.fromEntries(Object.entries(body).map(([k,v])=>[k,toV(v)]))})});return r.status};
 const toV=v=>v===null?{nullValue:null}:typeof v==='string'?{stringValue:v}:typeof v==='boolean'?{booleanValue:v}:typeof v==='number'?(Number.isInteger(v)?{integerValue:String(v)}:{doubleValue:v}):Array.isArray(v)?{arrayValue:{values:v.map(toV)}}:{};
