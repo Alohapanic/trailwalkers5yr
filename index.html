@@ -316,13 +316,16 @@ tfoot td{font-weight:700;border-top:2px solid var(--line)}
 .xfer .vb{color:var(--muted);font-size:.85rem}
 .xfer .also{flex-basis:100%;color:var(--muted);font-size:.78rem;padding-left:1.4rem}
 .fchips{display:grid;gap:6px}
-.fchip{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);align-items:center;gap:2px 10px;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface2);font-size:.9rem}
+.fchip{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface2);font-size:.9rem}
 .fchip .who{font-weight:700;white-space:nowrap}
-.fchip .ft{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:baseline;gap:0 4px;text-align:right}
+.fchip .amt{font-family:var(--display);font-size:1.3rem;font-weight:800;white-space:nowrap}
+.fchip .ft{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;font-size:.98rem}
 .fchip .vb{color:var(--muted)}
 .fchip .num{font-family:var(--display);font-size:1.05rem}
 .fchip.pay{background:color-mix(in srgb,var(--warn) 9%,var(--surface))}
 .fchip.rcv{background:color-mix(in srgb,var(--ok) 12%,var(--surface))}
+.sst{padding:8px 12px;border-radius:10px;font-size:.92rem;background:color-mix(in srgb,var(--warn) 14%,var(--surface));border:1px solid color-mix(in srgb,var(--warn) 40%,var(--line))}
+.sst.ok{background:color-mix(in srgb,var(--ok) 14%,var(--surface));border-color:color-mix(in srgb,var(--ok) 40%,var(--line))}
 .fchip.me{border:2px solid var(--gold);background:color-mix(in srgb,var(--gold) 14%,var(--surface))}
 .xfer{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;padding:6px 0 6px 4px}
 .xfer .who{min-width:0}
@@ -1093,38 +1096,42 @@ function xferList(xf){
 }
 /* My family's own chip: whom we pay, or what we receive. The full table follows. */
 function famChips(xf){
-  const fams=FAM.map(f=>{const out=xf.filter(x=>x.from===f.n),inn=xf.filter(x=>x.to===f.n);
-    return{n:f.n,out,inn,rec:inn.reduce((s,x)=>s+x.v,0),pay:out.reduce((s,x)=>s+x.v,0)}});
   if(!me)return null;
-  return h('div',{class:'fchips'},fams.filter(x=>x.n===me).map(x=>{
-    const kind=x.inn.length?'rcv':x.out.length?'pay':'ok';
-    const txt=x.inn.length?[h('span',{class:'vb'},'receives '),h('b',{class:'num'},fmt(x.rec)),h('span',{class:'vb'},` from ${x.inn.length} ${x.inn.length===1?'family':'families'}`)]
-      :x.out.length?x.out.map((y,i)=>[i?h('span',{class:'vb'},' + '):h('span',{class:'vb'},'pays '),h('b',null,first(y.to)+' '),h('b',{class:'num'},fmt(y.v))])
-      :[h('span',{class:'vb'},'all settled')];
-    return h('div',{class:`fchip ${kind}`+(x.n===me?' me':'')},who(x.n),h('span',{class:'ft'},txt));
-  }));
+  const out=xf.filter(x=>x.from===me).sort((a,b)=>b.v-a.v),inn=xf.filter(x=>x.to===me);
+  let kind='ok',txt,amt=null;
+  if(inn.length){kind='rcv';txt=[h('span',{class:'vb'},`You receive from ${inn.length} ${inn.length===1?'family':'families'}`)];amt=fmt(inn.reduce((s,x)=>s+x.v,0))}
+  else if(out.length===1){kind='pay';txt=[h('span',{class:'vb'},'You pay '),who(out[0].to)];amt=fmt(out[0].v)}
+  else if(out.length>1){kind='pay';txt=[h('span',{class:'vb'},`You pay ${out.length} families: `),out.map((y,i)=>[i?h('span',{class:'vb'},' + '):null,who(y.to),h('b',{class:'num'},fmt(y.v))])]}
+  else txt=[h('span',{class:'vb'},'Nothing to pay or receive.')];
+  return h('div',{class:'fchips'},h('div',{class:`fchip ${kind} me`},h('span',{class:'ft'},txt),amt?h('b',{class:'amt num'},amt):null));
+}
+/* Switch to true only when the owner says the expenses are complete ("ready to settle"). */
+const SETTLE_FINAL=false;
+const PAY_NOTE='Ask the receiver for their PayID or bank details on WhatsApp.';
+function settleStatus(){
+  return SETTLE_FINAL?h('div',{class:'sst ok'},h('b',null,'Final. '),'All expenses are in. Please pay now.')
+    :h('div',{class:'sst'},h('b',null,"Don't pay yet. "),"Amounts change as expenses are added. We'll tell you when it's final.");
 }
 const ROUND_NOTE='Shares can differ by a few cents because of rounding.';
 function renderMoney(){
   const X=allExp(),t=compute(X);
   const top=$('moneyTop');top.replaceChildren();
-  const myNet=me?t.net[me]:null;
+  const myNet=me?t.net[me]:null,ph=phase(),sday=ph==='sun'||ph==='after';
   const tiles=h('div',{class:'tiles money'},
     h('div',{class:'tile t4'},h('div',{class:'label'},'Total spent'),h('div',{class:'v num',style:'font-size:2.1rem'},fmt(t.total))),
     h('div',{class:'tile t1'},h('div',{class:'label'},'Per family, average'),h('div',{class:'v num',style:'font-size:2.1rem'},fmt(t.total/FAM.length))),
-    !!me&&h('div',{class:'tile '+(myNet==null?'':myNet>=0?'t2':'t3')},h('div',{class:'label'},me?`${first(me)}'s position`:'Pick your family above'),
+    !!me&&!(sday&&t.xf.length)&&h('div',{class:'tile '+(myNet==null?'':myNet>=0?'t2':'t3')},h('div',{class:'label'},me?`${first(me)}'s position`:'Pick your family above'),
       h('div',{class:'v num',style:'font-size:1.7rem'},myNet==null?'–':(Math.abs(myNet)<0.005?'Settled':(myNet>0?'Owed ':'Owes ')+fmt(Math.abs(myNet)))))
   );
-  const ph=phase();
   if(ph==='sat')top.append(h('div',{class:'card hl',style:'margin-bottom:12px'},h('p',null,h('b',null,'Paid for something today? '),'Add it now while you have the receipt.')));
   top.append(tiles);
 
   const mid=$('moneyMid');mid.replaceChildren();
   // settle up
   const set=h('div',{class:'card'},h('div',{class:'sec-h'},h('h2',null,'Settle up'),t.xf.length?h('span',{class:'muted num'},t.xf.length+(t.xf.length===1?' payment':' payments')):null),h('p',{class:'muted'},'Costs are split equally per family.'));
-  if(t.xf.length)set.append(...[famChips(t.xf)].filter(Boolean),...xferList(t.xf),h('p',{class:'muted small'},ROUND_NOTE));
+  if(t.xf.length)set.append(settleStatus(),...[famChips(t.xf)].filter(Boolean),...xferList(t.xf),h('p',{class:'muted small'},ROUND_NOTE),h('p',{class:'muted small'},PAY_NOTE));
   else set.append(h('div',{class:'empty'},S.exp.length?'Everyone is settled.':'Add an expense to see who pays whom.'));
-  if(ph==='sun'||ph==='after'){set.classList.add('hl');set.querySelector('h2').textContent=ph==='sun'?'Settle up today':'Time to settle up';set.style.marginTop='12px';top.append(set)}else mid.append(set);
+  if(ph==='sun'||ph==='after'){set.classList.add('hl');set.querySelector('h2').textContent=t.xf.length?(SETTLE_FINAL?'Final · pay now':'Settle up · not final yet'):'Settle up';set.style.marginTop='12px';top.append(set)}else mid.append(set);
   // balances
   const bal=h('div',{class:'card'},h('h2',null,'Balances'));
   bal.append(h('div',{class:'tbl'},h('table',{class:'bal'},
@@ -1273,7 +1280,7 @@ function owedCard(){
   if(!db||!L.exp||!L.bring)return h('div',{class:'card hl'},h('h2',null,'Settling up'),loadingOrEmpty('exp',''));
   const t=compute(allExp()),n=t.net[me],xs=t.xf.filter(x=>x.from===me||x.to===me);
   const head=Math.abs(n)<0.005?'You are all settled':n>0?'You are owed '+fmt(n):'You owe '+fmt(-n);
-  return h('div',{class:'card hl'},h('h2',null,head),
+  return h('div',{class:'card hl'},h('h2',null,head),xs.length?settleStatus():null,
     xferList(xs),xs.length?h('p',{class:'muted small'},ROUND_NOTE):null,
     h('div',{class:'btns'},h('a',{class:'btn',href:'#money'},'Open Expenses')));
 }

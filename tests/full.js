@@ -551,7 +551,7 @@ ck('S20 House Sunday: checkout card',(await p.innerText('#houseNow')).includes('
 p=await at20('2026-12-05T15:00:00+11:00','money');
 ck('S20 Expenses Saturday: receipt nudge',(await p.innerText('#moneyTop')).includes('Paid for something today?'));await p.close();
 p=await at20('2026-12-06T09:00:00+11:00','money');
-ck('S20 Expenses Sunday: Settle up today is at the top',(await p.locator('#moneyTop .card:has(h2:text-is("Settle up today"))').count())===1&&(await p.locator('#moneyMid h2:text-is("Settle up")').count())===0);
+ck('S20 Expenses Sunday: Settle up (not final yet) is at the top',(await p.locator('#moneyTop .card:has(h2:text-is("Settle up · not final yet"))').count())===1&&(await p.locator('#moneyMid h2:text-is("Settle up")').count())===0);
 ck('S20 no console errors',p.errs.length===0,p.errs.join('|'));await p.close();
 p=await at20('2026-12-02T09:00:00+11:00','money');
 ck('S20 Expenses before the trip: settle up stays in place, no nudge',(await p.locator('#moneyMid h2:text-is("Settle up")').count())===1&&!(await p.innerText('#moneyTop')).includes('Paid for something'));await p.close();
@@ -657,18 +657,21 @@ p=await mk({me:9,w:390,now:'2026-12-06T09:00:00+11:00'});await go(p,'money');
 const grp=await p.evaluate(()=>[...document.querySelectorAll('#moneyTop .xg')].map(g=>({to:g.querySelector('.xg-h .who').textContent,n:g.querySelectorAll('.xfer').length})));
 ck('S25 payments grouped under each receiver, biggest first',grp.length===2&&grp[0].to===NAMES[4]&&grp.reduce((a,g)=>a+g.n,0)===(await p.locator('#moneyTop .xfer').count()),JSON.stringify(grp));
 const chips=await p.evaluate(()=>[...document.querySelectorAll('#moneyTop .fchip')].map(c=>c.innerText.replace(/\s+/g,' ').trim()));
-ck('S25 only my own chip, above the table: whom I pay',chips.length===1&&/^Sree & Priya pays Pramode \$177\.7\d$/.test(chips[0])&&await p.locator('#moneyTop .fchip.me').count()===1,JSON.stringify(chips));
+ck('S25 only my own chip, above the table: whom I pay',chips.length===1&&/^You pay Pramode & Manju \$177\.7\d$/.test(chips[0])&&await p.locator('#moneyTop .fchip.me').count()===1,JSON.stringify(chips));
 ck('S25 chip comes before the table',await p.evaluate(()=>{const c=document.querySelector('#moneyTop .fchip'),d=document.querySelector('#moneyTop .xg');return !!(c.compareDocumentPosition(d)&Node.DOCUMENT_POSITION_FOLLOWING)}));
 ck('S25 group heading says "receives" with the total',/Pramode & Manju\s*receives \$1,\d{3}\.\d\d/.test((await p.locator('#moneyTop .xg-h').first().innerText()).replace(/\n/g,' ')));
 ck('S25 each row shows "pays"',await p.locator('#moneyTop .xfer .vb:text-is("pays")').count()===await p.locator('#moneyTop .xfer').count());
 const twice=await p.evaluate(()=>{const c={};document.querySelectorAll('#moneyTop .xfer').forEach(x=>{const n=x.querySelector('.who').textContent;c[n]=(c[n]||0)+1});return Object.keys(c).filter(k=>c[k]>1)});
 ck('S25 a family paying two people gets an "also pays" note',twice.length>=1&&await p.locator(`#moneyTop .xfer:has(.who:text-is("${twice[0]}")) .also`).count()===2,JSON.stringify(twice));
+ck('S25 not final yet: heading and "Don\'t pay yet" note',await p.locator('#moneyTop h2:text-is("Settle up · not final yet")').count()===1&&(await p.innerText('#moneyTop .sst')).startsWith("Don't pay yet."));
+ck('S25 PayID note shown',await p.locator('#moneyTop :text("Ask the receiver for their PayID or bank details on WhatsApp.")').count()===1);
+ck('S25 settle day: position tile hidden (the chip says it)',await p.locator('#moneyTop .tile:has-text("position")').count()===0&&await p.locator('#moneyTop .tile').count()===2);
 ck('S25 rounding note shown',await p.locator('#moneyTop .card:has-text("Shares can differ by a few cents because of rounding.")').count()===1);
 ck('S25 my own payment is highlighted',await p.locator('#moneyTop .xfer.me:has-text("Sree & Priya")').count()===1);
 ck('S25 each row still reads "X pays Y $amount" for screen readers',/pays/.test(await p.locator('#moneyTop .xfer').first().textContent()));
 await p.locator('#moneyTop').screenshot({path:__dirname+'/shots/settle-grouped.png'});
 await p.close();
-for(const [m,re,label] of [[4,/^Pramode & Manju receives \$1,\d{3}\.\d\d from 6 families$/,'receiver'],[8,/^Jibin & Deepthy pays Pramode \$\d+\.\d\d \+ Rajesh \$\d+\.\d\d$/,'pays two families']]){
+for(const [m,re,label] of [[4,/^You receive from 6 families \$1,\d{3}\.\d\d$/,'receiver'],[8,/^You pay 2 families: Pramode & Manju \$\d+\.\d\d \+ Rajesh & Parvathy \$\d+\.\d\d$/,'pays two families']]){
   p=await mk({me:m,now:'2026-12-06T09:00:00+11:00'});await go(p,'money');
   const c=await p.evaluate(()=>[...document.querySelectorAll('#moneyTop .fchip')].map(c=>c.innerText.replace(/\s+/g,' ').trim()));
   ck(`S25 ${label}: own chip reads right`,c.length===1&&re.test(c[0]),JSON.stringify(c));await p.close();
