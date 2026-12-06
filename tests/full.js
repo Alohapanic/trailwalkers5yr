@@ -718,6 +718,14 @@ ck('S26 Expenses page tiles keep their size and colour',await p.evaluate(()=>[..
 ck('S26 Expenses page Per family settles',(await p.locator('#moneyTop [data-cnt="xp"]').textContent())==='$410.00');await p.close();
 p=await mk({me:9,now:'2026-12-02T09:00:00+11:00',motion:true});await p.goto('http://localhost:5000/#money');await p.waitForTimeout(3000);
 ck('S26 Expenses page position tile settles on the exact figure',/Owes\s*\$110\.00/.test(await p.innerText('#moneyTop')));await p.close();
+p=await mk({me:9,now:'2026-12-06T09:00:00+11:00',motion:true});await p.goto('http://localhost:5000/#trip');await p.waitForTimeout(3000);
+await p.click('#menuBtn');await p.click('.nav[data-id="money"]');
+rs=await rollSeen(p,'#moneyTop [data-cnt="xt"]','$3,690.00');
+ck('S26 opening Expenses from the menu replays the roll',!!rs.m&&rs.end==='$3,690.00',JSON.stringify(rs));
+await p.click('#menuBtn');await p.click('.nav[data-id="trip"]');
+rs=await rollSeen(p,'#ovExp [data-cnt="tot"]','$3,690.00');
+ck('S26 coming back to Overview replays the roll',!!rs.m&&rs.end==='$3,690.00',JSON.stringify(rs));
+ck('S26 no console errors after page changes',p.errs.length===0,p.errs.join('|'));await p.close();
 p=await mk({me:9,now:'2026-12-05T09:00:00+11:00'});await go(p,'trip');
 ck('S26 Saturday: no Expenses card, weather still shown, normal link order',(await p.innerText('#ovExp')).trim()===''&&await p.locator('#wxChip:not([hidden])').count()===1&&await p.evaluate(()=>document.querySelector('#jump a').getAttribute('href')==='#mine'));await p.close();
 p=await mk({me:9,now:'2026-12-06T09:00:00+11:00'});await p.goto('http://localhost:5000/?kids#trip');await p.waitForTimeout(1500);

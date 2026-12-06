@@ -1406,6 +1406,7 @@ function show(){
   $('curTitle').textContent=TT[id];
   closeDrawer();
   if(id==='house')maybeWeather();
+  {const v=$('v-'+id);if(v){v.querySelectorAll('[data-cnt]').forEach(e=>{const st=CNT[e.dataset.cnt];if(st){cancelAnimationFrame(st.raf);st.cur=0}});runCounts(v)}}
   if(id==='trip')maybeHomeWeather();
   window.scrollTo(0,0);
   if(id==='plan'&&phase()!=='before'&&Date.now()<at(6,'15:30')){const li=document.querySelector('#planBox li.now')||document.querySelector('#planBox li.next');if(li)setTimeout(()=>li.scrollIntoView({block:'center'}),60)}
