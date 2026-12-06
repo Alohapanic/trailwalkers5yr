@@ -904,7 +904,7 @@ function renderOverview(){
   const open=S.bring.filter(i=>!(!!FB[+i.who])).length;
   $('ovBring').textContent=db&&L.bring?(S.bring.length?`${open} of ${S.bring.length} still unclaimed`:'Nothing listed yet'):'Open the list';
   const X=allExp(),t=compute(X),ready=db&&L.exp&&L.bring;
-  $('ovMoney').textContent=ready?fmt(t.total+upfrontTotal()):'Open the tracker';
+  if(ready){$('ovMoney').replaceChildren(money('ovm',Math.round((t.total+upfrontTotal())*100)/100));runCounts($('ovMoney'))}else $('ovMoney').textContent='Open the tracker';
   $('ovMoneySub').textContent=ready&&X.length?`${X.length} expense${X.length>1?'s':''} so far, including costed items. Tap to add or settle up.`:'Add what you paid for. Settle up at the end.';
 }
 
@@ -1171,13 +1171,13 @@ function renderMoney(){
   const top=$('moneyTop');top.replaceChildren();
   const myNet=me?t.net[me]:null,ph=phase(),sday=ph==='sun'||ph==='after';
   const tiles=h('div',{class:'tiles money'},
-    h('div',{class:'tile t4'},h('div',{class:'label'},'Total trip cost'),h('div',{class:'v num',style:'font-size:2.1rem'},fmt(t.total+upfrontTotal())),h('div',{class:'muted small'},`Includes ${fmt(upfrontTotal())} paid upfront for the house`)),
-    h('div',{class:'tile t1'},h('div',{class:'label'},'Per family'),h('div',{class:'v num',style:'font-size:2.1rem'},fmt(t.total/FAM.length+UPFRONT)),h('div',{class:'muted small'},`Includes the ${fmt(UPFRONT)} upfront`)),
+    h('div',{class:'tile t4'},h('div',{class:'label'},'Total trip cost'),h('div',{class:'v',style:'font-size:2.1rem'},money('xt',Math.round((t.total+upfrontTotal())*100)/100)),h('div',{class:'muted small'},`Includes ${fmt(upfrontTotal())} paid upfront for the house`)),
+    h('div',{class:'tile t1'},h('div',{class:'label'},'Per family'),h('div',{class:'v',style:'font-size:2.1rem'},money('xp',Math.round((t.total/FAM.length+UPFRONT)*100)/100)),h('div',{class:'muted small'},`Includes the ${fmt(UPFRONT)} upfront`)),
     !!me&&!(sday&&t.xf.length)&&h('div',{class:'tile '+(myNet==null?'':myNet>=0?'t2':'t3')},h('div',{class:'label'},me?`${first(me)}'s position`:'Pick your family above'),
-      h('div',{class:'v num',style:'font-size:1.7rem'},myNet==null?'–':(Math.abs(myNet)<0.005?'Settled':(myNet>0?'Owed ':'Owes ')+fmt(Math.abs(myNet)))))
+      h('div',{class:'v num',style:'font-size:1.7rem'},myNet==null?'–':(Math.abs(myNet)<0.005?'Settled':[myNet>0?'Owed ':'Owes ',money('xpos',Math.round(Math.abs(myNet)*100)/100)])))
   );
   if(ph==='sat')top.append(h('div',{class:'card hl',style:'margin-bottom:12px'},h('p',null,h('b',null,'Paid for something today? '),'Add it now while you have the receipt.')));
-  top.append(tiles);
+  top.append(tiles);runCounts(tiles);
 
   const mid=$('moneyMid');mid.replaceChildren();
   // settle up

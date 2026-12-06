@@ -4,9 +4,10 @@ const NAMES={1:'Binoy & Manju',2:'Binu & Tiji',3:'Nikhil & Anu',4:'Pramode & Man
 const res=[];const ck=(n,ok,d='')=>{res.push([ok,n,d]);console.log((ok?'PASS ':'FAIL ')+n+(ok?'':'   -> '+d))};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 let b;
-async function mk({w=390,h=844,dark=false,me=6,welcomed=true,now='2026-12-01T10:00:00+11:00'}={}){
+async function mk({w=390,h=844,dark=false,me=6,welcomed=true,now='2026-12-01T10:00:00+11:00',motion=false}={}){
   const ctx=await b.newContext({viewport:{width:w,height:h},colorScheme:dark?'dark':'light',permissions:['clipboard-read','clipboard-write']});
   const p=await ctx.newPage();p.errs=[];
+  if(!motion)await p.emulateMedia({reducedMotion:'reduce'});  // money figures roll on screen; most checks want the final value at once
   p.on('pageerror',e=>p.errs.push(String(e)));
   p.on('console',m=>{if(m.type()==='error'&&!/ERR_FAILED|Failed to load resource/.test(m.text()))p.errs.push(m.text())});
   await p.addInitScript(([me,wl])=>{if(wl)localStorage.setItem('tw-welcomed','1');if(me)localStorage.setItem('tw-me',String(me))},[me,welcomed]);
@@ -684,7 +685,7 @@ ck('S25 no console errors',p.errs.length===0,p.errs.join('|'));await p.close();
 await L.clear();
 await L.seed('expenses','o1',{what:'House',amount:900,paidBy:4,cat:'Accommodation',split:'all',notes:'',ts:1});
 await L.seed('expenses','o2',{what:'Costco run',amount:90,paidBy:6,cat:'Food and drinks',split:'all',notes:'',ts:2});
-p=await mk({me:9,now:'2026-12-06T09:00:00+11:00'});await p.goto('http://localhost:5000/#trip');
+p=await mk({me:9,now:'2026-12-06T09:00:00+11:00',motion:true});await p.goto('http://localhost:5000/#trip');
 let mid=null;for(let i=0;i<40&&!mid;i++){await p.waitForTimeout(50);const v=await p.locator('#ovExp [data-cnt="tot"]').textContent().catch(()=>null);if(v&&v!=='$3,690.00'&&v!=='$0.00')mid=v}
 ck('S26 total rolls up like a fuel pump (seen part-way)',!!mid,String(mid));
 await p.waitForTimeout(1800);
@@ -705,6 +706,16 @@ ck('S26 no console errors',p.errs.length===0,p.errs.join('|'));await p.close();
 p=await mk({me:9,now:'2026-12-06T09:00:00+11:00'});await p.emulateMedia({reducedMotion:'reduce'});await p.goto('http://localhost:5000/#trip');
 let jumped=true;for(let i=0;i<30;i++){await p.waitForTimeout(50);const v=await p.locator('#ovExp [data-cnt="tot"]').textContent().catch(()=>null);if(v&&v!=='$3,690.00'&&v!=='$0.00'){jumped=false;break}}
 ck('S26 reduced motion: no rolling, shows the figure straight away',jumped&&(await p.locator('#ovExp [data-cnt="tot"]').textContent())==='$3,690.00');await p.close();
+const rollSeen=async(q,sel,final)=>{let m=null;for(let i=0;i<40&&!m;i++){await q.waitForTimeout(50);const v=await q.locator(sel).first().textContent().catch(()=>null);if(v&&v!==final&&v!=='$0.00')m=v}await q.waitForTimeout(1800);return{m,end:await q.locator(sel).first().textContent()}};
+p=await mk({me:9,now:'2026-12-06T09:00:00+11:00',motion:true});await p.goto('http://localhost:5000/#trip');
+let rs=await rollSeen(p,'#ovMoney [data-cnt="ovm"]','$3,690.00');
+ck('S26 home page Expenses (AUD) card rolls and settles',!!rs.m&&rs.end==='$3,690.00',JSON.stringify(rs));await p.close();
+p=await mk({me:9,now:'2026-12-06T09:00:00+11:00',motion:true});await p.goto('http://localhost:5000/#money');
+rs=await rollSeen(p,'#moneyTop [data-cnt="xt"]','$3,690.00');
+ck('S26 Expenses page Total trip cost rolls and settles',!!rs.m&&rs.end==='$3,690.00',JSON.stringify(rs));
+ck('S26 Expenses page Per family settles',(await p.locator('#moneyTop [data-cnt="xp"]').textContent())==='$410.00');await p.close();
+p=await mk({me:9,now:'2026-12-02T09:00:00+11:00',motion:true});await p.goto('http://localhost:5000/#money');await p.waitForTimeout(3000);
+ck('S26 Expenses page position tile settles on the exact figure',/Owes\s*\$110\.00/.test(await p.innerText('#moneyTop')));await p.close();
 p=await mk({me:9,now:'2026-12-05T09:00:00+11:00'});await go(p,'trip');
 ck('S26 Saturday: no Expenses card, weather still shown, normal link order',(await p.innerText('#ovExp')).trim()===''&&await p.locator('#wxChip:not([hidden])').count()===1&&await p.evaluate(()=>document.querySelector('#jump a').getAttribute('href')==='#mine'));await p.close();
 p=await mk({me:9,now:'2026-12-06T09:00:00+11:00'});await p.goto('http://localhost:5000/?kids#trip');await p.waitForTimeout(1500);
