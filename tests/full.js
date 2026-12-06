@@ -684,7 +684,11 @@ ck('S25 no console errors',p.errs.length===0,p.errs.join('|'));await p.close();
 await L.clear();
 await L.seed('expenses','o1',{what:'House',amount:900,paidBy:4,cat:'Accommodation',split:'all',notes:'',ts:1});
 await L.seed('expenses','o2',{what:'Costco run',amount:90,paidBy:6,cat:'Food and drinks',split:'all',notes:'',ts:2});
-p=await mk({me:9,now:'2026-12-06T09:00:00+11:00'});await go(p,'trip');
+p=await mk({me:9,now:'2026-12-06T09:00:00+11:00'});await p.goto('http://localhost:5000/#trip');
+let mid=null;for(let i=0;i<40&&!mid;i++){await p.waitForTimeout(50);const v=await p.locator('#ovExp [data-cnt="tot"]').textContent().catch(()=>null);if(v&&v!=='$3,690.00'&&v!=='$0.00')mid=v}
+ck('S26 total rolls up like a fuel pump (seen part-way)',!!mid,String(mid));
+await p.waitForTimeout(1800);
+ck('S26 total settles on the exact figure',(await p.locator('#ovExp [data-cnt="tot"]').textContent())==='$3,690.00'&&(await p.locator('#ovExp [data-cnt="me"]').textContent())==='$110.00');
 let ox=await p.innerText('#ovExp');
 ck('S26 Sunday Overview: Expenses card with total, not-final pill and my chip, no latest expense',ox.includes('Expenses')&&/Not final yet\s*· don't pay anyone yet/.test(ox)&&ox.includes('$3,690.00')&&ox.includes('$410.00')&&ox.includes('Includes $300.00 per family paid upfront')&&/So far, you pay/.test(ox)&&!ox.includes('Latest'),ox.replace(/\n/g,' | '));
 ck('S26 not-final warning is the first thing in the card',await p.evaluate(()=>{const c=document.querySelector('#ovExp .card');return c.firstElementChild.classList.contains('nf')&&c.firstElementChild.getAttribute('role')==='status'}));
@@ -698,6 +702,9 @@ await p.keyboard.press('Escape');await p.waitForTimeout(200);
 await p.click('#ovExp a:text-is("See who pays whom")');await p.waitForTimeout(400);
 ck('S26 See who pays whom opens Expenses',(await p.innerText('#curTitle'))==='Expenses');
 ck('S26 no console errors',p.errs.length===0,p.errs.join('|'));await p.close();
+p=await mk({me:9,now:'2026-12-06T09:00:00+11:00'});await p.emulateMedia({reducedMotion:'reduce'});await p.goto('http://localhost:5000/#trip');
+let jumped=true;for(let i=0;i<30;i++){await p.waitForTimeout(50);const v=await p.locator('#ovExp [data-cnt="tot"]').textContent().catch(()=>null);if(v&&v!=='$3,690.00'&&v!=='$0.00'){jumped=false;break}}
+ck('S26 reduced motion: no rolling, shows the figure straight away',jumped&&(await p.locator('#ovExp [data-cnt="tot"]').textContent())==='$3,690.00');await p.close();
 p=await mk({me:9,now:'2026-12-05T09:00:00+11:00'});await go(p,'trip');
 ck('S26 Saturday: no Expenses card, weather still shown, normal link order',(await p.innerText('#ovExp')).trim()===''&&await p.locator('#wxChip:not([hidden])').count()===1&&await p.evaluate(()=>document.querySelector('#jump a').getAttribute('href')==='#mine'));await p.close();
 p=await mk({me:9,now:'2026-12-06T09:00:00+11:00'});await p.goto('http://localhost:5000/?kids#trip');await p.waitForTimeout(1500);
