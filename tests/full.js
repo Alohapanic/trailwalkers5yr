@@ -649,6 +649,18 @@ p=await mk();await p.goto('http://localhost:5000/?kids#money');await p.waitForTi
 await p.locator('.expw:has(.exp:has-text("Costco run")) .split-t').click();await p.waitForTimeout(200);
 ck("S24 kids' link: See split works, no Edit button",await p.locator('.split li').count()===4&&await p.locator('.split button').count()===0);await p.close();
 
+// ============ S25 settle-up grouped by who receives ============
+await L.clear();
+await L.seed('expenses','g1',{what:'House',amount:1200,paidBy:4,cat:'Accommodation',split:'all',notes:'',ts:1});
+await L.seed('expenses','g2',{what:'Dinner',amount:400,paidBy:6,cat:'Food and drinks',split:'all',notes:'',ts:2});
+p=await mk({me:9,w:390,now:'2026-12-06T09:00:00+11:00'});await go(p,'money');
+const grp=await p.evaluate(()=>[...document.querySelectorAll('#moneyTop .xg')].map(g=>({to:g.querySelector('.xg-h .who').textContent,n:g.querySelectorAll('.xfer').length})));
+ck('S25 payments grouped under each receiver, biggest first',grp.length===2&&grp[0].to===NAMES[4]&&grp.reduce((a,g)=>a+g.n,0)===(await p.locator('#moneyTop .xfer').count()),JSON.stringify(grp));
+ck('S25 my own payment is highlighted',await p.locator('#moneyTop .xfer.me:has-text("Sree & Priya")').count()===1);
+ck('S25 each row still reads "X pays Y $amount" for screen readers',/pays/.test(await p.locator('#moneyTop .xfer').first().textContent()));
+await p.locator('#moneyTop').screenshot({path:__dirname+'/shots/settle-grouped.png'});
+ck('S25 no console errors',p.errs.length===0,p.errs.join('|'));await p.close();
+
 // ============ S11 security rules, hit directly with no sign-in ============
 const put=async(path,body)=>{const r=await fetch(`${BASE}/${path}`,{method:'PATCH',headers:{'content-type':'application/json'},body:JSON.stringify({fields:Object.fromEntries(Object.entries(body).map(([k,v])=>[k,toV(v)]))})});return r.status};
 const toV=v=>v===null?{nullValue:null}:typeof v==='string'?{stringValue:v}:typeof v==='boolean'?{booleanValue:v}:typeof v==='number'?(Number.isInteger(v)?{integerValue:String(v)}:{doubleValue:v}):Array.isArray(v)?{arrayValue:{values:v.map(toV)}}:{};

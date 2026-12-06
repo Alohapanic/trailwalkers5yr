@@ -305,9 +305,17 @@ tfoot td{font-weight:700;border-top:2px solid var(--line)}
 @media(max-width:420px){.bar{grid-template-columns:6.5rem 1fr auto}}
 .by{display:inline-flex;align-items:center;gap:6px}
 @media(max-width:480px){.tiles.money:has(>.tile:nth-child(3)) .tile:first-child{grid-column:1/-1}.bal .sh{display:none}.bal th,.bal td{padding:8px 6px}}
-.xfer{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:9px 0;border-top:1px solid var(--line)}
-.xfer:first-of-type{border-top:0}
-.xfer .a{margin-left:auto;font-family:var(--display);font-weight:800;font-size:1.3rem}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.xg{display:flex;flex-direction:column;padding-top:10px}
+.xg+.xg{margin-top:6px;border-top:1px solid var(--line)}
+.xg-h{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600;padding-bottom:4px}
+.xg-h .who{text-transform:none;letter-spacing:0;font-size:1rem;color:var(--ink);font-weight:700}
+.xg-h .tot{margin-left:auto;text-transform:none;letter-spacing:0}
+.xfer{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;padding:6px 0 6px 4px}
+.xfer .who{min-width:0}
+.xfer .a{font-family:var(--display);font-weight:700;font-size:1.1rem;text-align:right}
+.xfer.me{background:color-mix(in srgb,var(--gold) 14%,var(--surface));border-radius:8px;margin-inline:-6px;padding-inline:10px 6px}
+.xfer.me .who{font-weight:700}
 
 /* sheet */
 .sheet-back{position:fixed;inset:0;z-index:50;background:rgba(8,14,16,.55);display:flex;align-items:flex-end;justify-content:center}
@@ -1058,6 +1066,16 @@ function editItem(i,cat){
   },onDelete:isNew?null:()=>del('bring',i.id),done:isNew?'Item added':'Saved'});
 }
 
+/* Settle-up payments grouped by who receives the money: one heading per receiver, one short row per payer */
+function xferList(xf){
+  const to=[...new Set(xf.map(x=>x.to))].map(n=>({n,rows:xf.filter(x=>x.to===n).sort((a,b)=>b.v-a.v)}));
+  to.forEach(g=>g.tot=g.rows.reduce((s,x)=>s+x.v,0));to.sort((a,b)=>b.tot-a.tot);
+  return to.map(g=>h('div',{class:'xg'},
+    h('div',{class:'xg-h'},'Pay to',who(g.n),g.rows.length>1?h('span',{class:'tot num'},fmt(g.tot)+' total'):null),
+    g.rows.map(x=>h('div',{class:'xfer'+(me&&(x.from===me||x.to===me)?' me':'')},
+      h('span',null,who(x.from),h('span',{class:'sr'},' pays '),h('span',{class:'sr'},who(x.to))),
+      h('span',{class:'a num'},fmt(x.v))))));
+}
 function renderMoney(){
   const X=allExp(),t=compute(X);
   const top=$('moneyTop');top.replaceChildren();
@@ -1075,7 +1093,7 @@ function renderMoney(){
   const mid=$('moneyMid');mid.replaceChildren();
   // settle up
   const set=h('div',{class:'card'},h('div',{class:'sec-h'},h('h2',null,'Settle up'),t.xf.length?h('span',{class:'muted num'},t.xf.length+(t.xf.length===1?' payment':' payments')):null),h('p',{class:'muted'},'Costs are split equally per family.'));
-  if(t.xf.length)t.xf.forEach(x=>set.append(h('div',{class:'xfer'},who(x.from),'pays',who(x.to),h('span',{class:'a num'},fmt(x.v)))));
+  if(t.xf.length)set.append(...xferList(t.xf));
   else set.append(h('div',{class:'empty'},S.exp.length?'Everyone is settled.':'Add an expense to see who pays whom.'));
   if(ph==='sun'||ph==='after'){set.classList.add('hl');set.querySelector('h2').textContent=ph==='sun'?'Settle up today':'Time to settle up';set.style.marginTop='12px';top.append(set)}else mid.append(set);
   // balances
@@ -1227,7 +1245,7 @@ function owedCard(){
   const t=compute(allExp()),n=t.net[me],xs=t.xf.filter(x=>x.from===me||x.to===me);
   const head=Math.abs(n)<0.005?'You are all settled':n>0?'You are owed '+fmt(n):'You owe '+fmt(-n);
   return h('div',{class:'card hl'},h('h2',null,head),
-    xs.map(x=>h('div',{class:'xfer'},who(x.from),'pays',who(x.to),h('span',{class:'a num'},fmt(x.v)))),
+    xferList(xs),
     h('div',{class:'btns'},h('a',{class:'btn',href:'#money'},'Open Expenses')));
 }
 function visitCard(){
