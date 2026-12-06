@@ -689,6 +689,7 @@ p=await mk({me:9,now:'2026-12-06T09:00:00+11:00',motion:true});await p.goto('htt
 let mid=null;for(let i=0;i<40&&!mid;i++){await p.waitForTimeout(50);const v=await p.locator('#ovExp [data-cnt="tot"]').textContent().catch(()=>null);if(v&&v!=='$3,690.00'&&v!=='$0.00')mid=v}
 ck('S26 total rolls up like a fuel pump (seen part-way)',!!mid,String(mid));
 await p.waitForTimeout(1800);
+ck('S26 rolling figures keep the big coloured style (not the small menu badge)',await p.evaluate(()=>{const e=document.querySelector('#ovExp [data-cnt="tot"]'),cs=getComputedStyle(e),pc=getComputedStyle(e.parentElement);return parseFloat(cs.fontSize)>=24&&cs.backgroundColor===pc.backgroundColor&&cs.color===pc.color}));
 ck('S26 total settles on the exact figure',(await p.locator('#ovExp [data-cnt="tot"]').textContent())==='$3,690.00'&&(await p.locator('#ovExp [data-cnt="me"]').textContent())==='$110.00');
 let ox=await p.innerText('#ovExp');
 ck('S26 Sunday Overview: Expenses card with total, not-final pill and my chip, no latest expense',ox.includes('Expenses')&&/Not final yet\s*· don't pay anyone yet/.test(ox)&&ox.includes('$3,690.00')&&ox.includes('$410.00')&&ox.includes('Includes $300.00 per family paid upfront')&&/So far, you pay/.test(ox)&&!ox.includes('Latest'),ox.replace(/\n/g,' | '));
@@ -713,6 +714,7 @@ ck('S26 home page Expenses (AUD) card rolls and settles',!!rs.m&&rs.end==='$3,69
 p=await mk({me:9,now:'2026-12-06T09:00:00+11:00',motion:true});await p.goto('http://localhost:5000/#money');
 rs=await rollSeen(p,'#moneyTop [data-cnt="xt"]','$3,690.00');
 ck('S26 Expenses page Total trip cost rolls and settles',!!rs.m&&rs.end==='$3,690.00',JSON.stringify(rs));
+ck('S26 Expenses page tiles keep their size and colour',await p.evaluate(()=>[...document.querySelectorAll('#moneyTop [data-cnt]')].every(e=>{const cs=getComputedStyle(e),pc=getComputedStyle(e.parentElement);return parseFloat(cs.fontSize)>=26&&cs.color===pc.color&&cs.backgroundColor==='rgba(0, 0, 0, 0)'})));
 ck('S26 Expenses page Per family settles',(await p.locator('#moneyTop [data-cnt="xp"]').textContent())==='$410.00');await p.close();
 p=await mk({me:9,now:'2026-12-02T09:00:00+11:00',motion:true});await p.goto('http://localhost:5000/#money');await p.waitForTimeout(3000);
 ck('S26 Expenses page position tile settles on the exact figure',/Owes\s*\$110\.00/.test(await p.innerText('#moneyTop')));await p.close();
