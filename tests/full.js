@@ -605,6 +605,17 @@ ck('S22 My trip after 3:30 PM Sunday: visit card gone',await p.locator('#mineBox
 p=await mk({now:'2026-12-05T09:00:00+11:00'});await go(p,'mine');
 ck('S22 My trip Saturday: visit card shown',await p.locator('#mineBox .card:has-text("Sunil & Diana")').count()===1);await p.close();
 
+// ============ S23 from Sunday, opening the site lands on Expenses ============
+for(const [now,q,want,label] of [['2026-12-06T09:00:00+11:00','','Expenses','Sunday morning, plain link'],['2026-12-07T09:00:00+11:00','','Expenses','after the trip, plain link'],['2026-12-05T09:00:00+11:00','','Overview','Saturday, plain link'],['2026-12-06T09:00:00+11:00','#route','Route','Sunday, link to Route'],['2026-12-06T09:00:00+11:00','?kids','Overview',"Sunday, kids' link"]]){
+  p=await mk({now});await p.goto('http://localhost:5000/'+q);await p.waitForTimeout(1500);
+  ck(`S23 ${label}: opens on ${want}`,(await p.innerText('#curTitle'))===want,await p.innerText('#curTitle'));
+  if(want==='Expenses')ck(`S23 ${label}: Settle up is at the top`,await p.locator('#moneyTop .card h2:text-matches("settle up","i")').count()===1);
+  await p.close();
+}
+p=await mk({now:'2026-12-06T09:00:00+11:00'});await p.goto('http://localhost:5000/');await p.waitForTimeout(1200);
+await p.click('#menuBtn');await p.click('.nav[data-id="trip"]');await p.waitForTimeout(400);
+ck('S23 Sunday: Overview still reachable from the menu',(await p.innerText('#curTitle'))==='Overview');await p.close();
+
 // ============ S11 security rules, hit directly with no sign-in ============
 const put=async(path,body)=>{const r=await fetch(`${BASE}/${path}`,{method:'PATCH',headers:{'content-type':'application/json'},body:JSON.stringify({fields:Object.fromEntries(Object.entries(body).map(([k,v])=>[k,toV(v)]))})});return r.status};
 const toV=v=>v===null?{nullValue:null}:typeof v==='string'?{stringValue:v}:typeof v==='boolean'?{booleanValue:v}:typeof v==='number'?(Number.isInteger(v)?{integerValue:String(v)}:{doubleValue:v}):Array.isArray(v)?{arrayValue:{values:v.map(toV)}}:{};

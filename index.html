@@ -1266,7 +1266,7 @@ function countdown(){
 
 /* ---------- nav ---------- */
 function show(){
-  let id=(location.hash||'').slice(1);if(!TABS.some(t=>t[0]===id))id='trip';
+  let id=(location.hash||'').slice(1);if(!TABS.some(t=>t[0]===id))id=!id&&!ro&&(phase()==='sun'||phase()==='after')?'money':'trip';
   document.querySelectorAll('.view').forEach(v=>{if(v.id.startsWith('v-'))v.classList.toggle('on',v.id==='v-'+id)});
   document.querySelectorAll('.nav').forEach(a=>{if(a.dataset.id===id)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   $('curTitle').textContent=TT[id];
