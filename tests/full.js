@@ -186,14 +186,14 @@ ck('S4 four expenses stored',ex.length===4,'n='+ex.length);
 d=find(ex,x=>x.what==='Costco run');
 ck('S4 subset split stored as list, fields exact',d&&JSON.stringify(d.split)==='[1,2,3,4]'&&d.paidBy===4&&d.amount===212.4&&d.cat==='Food and drinks'&&d.notes==='Four families only',JSON.stringify(d));
 d=find(ex,x=>x.what==='Airbnb booking');ck('S4 "Everyone" split stored as "all"',d&&d.split==='all');
-ck('S4 total spent is correct',(await readMoney(p)).total==='$2,652.39','got '+(await readMoney(p)).total);
+ck('S4 total spent is correct',(await readMoney(p)).total==='$5,352.39','got '+(await readMoney(p)).total);
 await verifyMoney(p,'S4 (4 expenses)');
 // a costed bring item flows in
 await go(p,'bring');await p.locator('.item:has-text("Anniversary Cake") button:has-text("Edit")').click();await p.waitForTimeout(300);
 await p.fill('#f-cost','65.55');await p.selectOption('#f-who','8');await sub(p);
 await go(p,'money');
 ck('S4 costed Bring item appears as an expense',await p.locator('.exp:has-text("Anniversary Cake")').count()===1);
-ck('S4 total now includes the Bring item',(await readMoney(p)).total==='$2,717.94','got '+(await readMoney(p)).total);
+ck('S4 total now includes the Bring item',(await readMoney(p)).total==='$5,417.94','got '+(await readMoney(p)).total);
 await verifyMoney(p,'S4 (with Bring item)');
 // validation
 for(const [label,amt] of [['zero',0],['negative',-5],['empty','']]){
@@ -276,7 +276,7 @@ await go(p,'food');
 ck('S6 old meal documents are ignored (read-only board, no owners)',(await p.locator('.kcard').count())===6&&!(await p.locator('#v-food >> text=/Chai|Handled by/').count())&&p.errs.length===0,p.errs.join('|'));
 await go(p,'money');
 ck('S6 old expense renders',await p.locator('.exp:has-text("Old expense")').count()===1);
-ck('S6 legacy settings/split doc is ignored (equal per family used)',(await readMoney(p)).total==='$92.00','total '+(await readMoney(p)).total);  // 50 + 30 + 12 + 50?? checked below
+ck('S6 legacy settings/split doc is ignored (equal per family used)',(await readMoney(p)).total==='$2,792.00','total '+(await readMoney(p)).total);  // 50 + 30 + 12 + 50?? checked below
 await verifyMoney(p,'S6 (legacy data)');
 await go(p,'mine');
 ck('S6 My trip works with legacy data',await p.locator('.mrow').count()>=1);
@@ -679,6 +679,43 @@ for(const [m,re,label] of [[4,/^You receive from 6 families \$1,\d{3}\.\d\d$/,'r
 p=await mk({me:0,now:'2026-12-06T09:00:00+11:00'});await go(p,'money');
 ck('S25 no family picked: no chip, table still shown',await p.locator('#moneyTop .fchip').count()===0&&await p.locator('#moneyTop .xg').count()===2);
 ck('S25 no console errors',p.errs.length===0,p.errs.join('|'));await p.close();
+
+// ============ S26 Sunday home page leads with expenses ============
+await L.clear();
+await L.seed('expenses','o1',{what:'House',amount:900,paidBy:4,cat:'Accommodation',split:'all',notes:'',ts:1});
+await L.seed('expenses','o2',{what:'Costco run',amount:90,paidBy:6,cat:'Food and drinks',split:'all',notes:'',ts:2});
+p=await mk({me:9,now:'2026-12-06T09:00:00+11:00'});await go(p,'trip');
+let ox=await p.innerText('#ovExp');
+ck('S26 Sunday Overview: Expenses card with total, not-final pill and my chip, no latest expense',ox.includes('Expenses')&&ox.includes('Not final yet')&&ox.includes('$3,690.00')&&ox.includes('$410.00')&&ox.includes('Includes $300.00 per family paid upfront')&&/You pay/.test(ox)&&!ox.includes('Latest'),ox.replace(/\n/g,' | '));
+ck('S26 Expenses card is the first thing on the page, above the 5 years header',await p.evaluate(()=>{const c=document.querySelector('#ovExp .card'),hr=document.querySelector('#v-trip .hero');return !!(c.compareDocumentPosition(hr)&Node.DOCUMENT_POSITION_FOLLOWING)}));
+ck('S26 Expenses card sits above the page links, Expenses is the first link',await p.evaluate(()=>{const c=document.querySelector('#ovExp .card'),j=document.getElementById('jump');return !!(c.compareDocumentPosition(j)&Node.DOCUMENT_POSITION_FOLLOWING)&&j.querySelector('a').getAttribute('href')==='#money'}));
+await p.screenshot({path:__dirname+'/shots/overview-sunday.png',fullPage:false});
+ck('S26 Sunday: weather chip and Melbourne forecast hidden',await p.locator('#wxChip[hidden]').count()===1&&await p.locator('#melWx[hidden]').count()===1);
+await p.click('#ovExp button:text-is("Add expense")');await p.waitForTimeout(300);
+ck('S26 Add expense on the home page opens the form',await p.locator('.sheet h2:text-is("Add an expense")').count()===1);
+await p.keyboard.press('Escape');await p.waitForTimeout(200);
+await p.click('#ovExp a:text-is("See who pays whom")');await p.waitForTimeout(400);
+ck('S26 See who pays whom opens Expenses',(await p.innerText('#curTitle'))==='Expenses');
+ck('S26 no console errors',p.errs.length===0,p.errs.join('|'));await p.close();
+p=await mk({me:9,now:'2026-12-05T09:00:00+11:00'});await go(p,'trip');
+ck('S26 Saturday: no Expenses card, weather still shown, normal link order',(await p.innerText('#ovExp')).trim()===''&&await p.locator('#wxChip:not([hidden])').count()===1&&await p.evaluate(()=>document.querySelector('#jump a').getAttribute('href')==='#mine'));await p.close();
+p=await mk({me:9,now:'2026-12-06T09:00:00+11:00'});await p.goto('http://localhost:5000/?kids#trip');await p.waitForTimeout(1500);
+ck("S26 kids' link Sunday: card shown without Add expense",await p.locator('#ovExp .card').count()===1&&await p.locator('#ovExp button:text-is("Add expense")').count()===0);await p.close();
+
+// ============ S27 $300 per family paid upfront for the house ============
+await L.clear();
+await L.seed('expenses','u1',{what:'Dinner',amount:450,paidBy:6,cat:'Food and drinks',split:'all',notes:'',ts:1});
+p=await mk();await go(p,'money');
+let mt27=await p.innerText('#moneyTop');
+ck('S27 Total trip cost includes the $2,700 upfront',/total trip cost/i.test(mt27)&&mt27.includes('$3,150.00')&&mt27.includes('Includes $2,700.00 paid upfront for the house'),mt27.replace(/\n/g,' | '));
+ck('S27 Per family includes the $300',mt27.includes('$350.00')&&mt27.includes('Includes the $300.00 upfront'));
+ck('S27 upfront row listed last, already settled, not tappable for edit',await p.evaluate(()=>{const r=[...document.querySelectorAll('#expList .expw')];const l=r[r.length-1];return l.classList.contains('upf')&&l.textContent.includes('House, paid upfront')&&l.textContent.includes('$2,700.00')&&l.textContent.includes('Already settled')&&!l.querySelector('button')}));
+const pays27=await p.evaluate(()=>[...document.querySelectorAll('#moneyMid .xfer .a')].map(x=>x.textContent));
+ck('S27 who pays whom ignores the upfront (8 × $50.00)',pays27.length===8&&pays27.every(x=>x==='$50.00'),JSON.stringify(pays27));
+ck('S27 By category shows Accommodation $2,700.00',await p.locator('.bar:has-text("Accommodation"):has-text("$2,700.00")').count()===1);
+await p.close();
+await L.clear();p=await mk();await go(p,'money');
+ck('S27 no expenses yet: upfront row still shown',await p.locator('#expList .upf').count()===1);await p.close();
 
 // ============ S11 security rules, hit directly with no sign-in ============
 const put=async(path,body)=>{const r=await fetch(`${BASE}/${path}`,{method:'PATCH',headers:{'content-type':'application/json'},body:JSON.stringify({fields:Object.fromEntries(Object.entries(body).map(([k,v])=>[k,toV(v)]))})});return r.status};
