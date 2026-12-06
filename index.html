@@ -128,6 +128,9 @@ main{padding-block:18px 56px}
 .hr .t{font-weight:700}
 .hr .r{color:var(--info)}
 .hr.now{box-shadow:inset 0 0 0 2px var(--gold)}
+.card.hl.ovx.draft{box-shadow:inset 4px 0 0 var(--warn)}
+.nf{align-self:flex-start;display:inline-flex;flex-wrap:wrap;gap:0 6px;align-items:baseline;padding:4px 12px;border-radius:999px;background:color-mix(in srgb,var(--warn) 16%,var(--surface));color:var(--warn);font-size:.88rem}
+.nf b{font-weight:700}
 .ovx .ovx-t{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .ovx .v{font-family:var(--display);font-weight:800;font-size:1.8rem;color:var(--gold-text);line-height:1.1}
 .jump{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -868,12 +871,13 @@ function renderOvExp(){
   if(sd){$('wxChip').hidden=true;$('melWx').hidden=true}
   if(!sd)return;
   const ready=db&&L.exp&&L.bring,X=allExp(),t=compute(X);
-  box.append(h('div',{class:'card hl ovx'},
-    h('div',{class:'sec-h'},h('h2',null,'Expenses'),h('span',{class:'pill '+(SETTLE_FINAL?'ok':'warn')},SETTLE_FINAL?'Final':'Not final yet')),
+  box.append(h('div',{class:'card hl ovx'+(SETTLE_FINAL?'':' draft')},
+    SETTLE_FINAL?null:h('div',{class:'nf',role:'status'},h('b',null,'Not final yet'),h('span',null,"· don't pay anyone yet")),
+    h('div',{class:'sec-h'},h('h2',null,'Expenses'),SETTLE_FINAL?h('span',{class:'pill ok'},'Final'):null),
     ready?h('div',{class:'ovx-t'},h('div',null,h('div',{class:'label'},'Total trip cost'),h('div',{class:'v num'},fmt(t.total+upfrontTotal()))),h('div',null,h('div',{class:'label'},'Per family'),h('div',{class:'v num'},fmt(t.total/FAM.length+UPFRONT)))):h('p',{class:'muted'},'Loading…'),
     h('p',{class:'muted small'},`Includes ${fmt(UPFRONT)} per family paid upfront for the house.`),
     ready&&t.xf.length?famChips(t.xf):null,
-    SETTLE_FINAL?h('p',null,h('b',null,'All expenses are in. '),'Please pay now.'):h('p',null,h('b',null,'Paid for something? '),"Add it now, before we finalise. Don't pay anyone yet."),
+    SETTLE_FINAL?h('p',null,h('b',null,'All expenses are in. '),'Please pay now.'):h('p',null,h('b',null,'Paid for something? '),'Add it now, before we finalise.'),
     h('div',{class:'btns'},ro?null:h('button',{class:'btn pri w',type:'button',onclick:()=>needMe(()=>editExp(null))},'Add expense'),h('a',{class:'btn',href:'#money'},'See who pays whom'))));
 }
 function renderOverview(){
@@ -1123,9 +1127,9 @@ function famChips(xf){
   if(!me)return null;
   const out=xf.filter(x=>x.from===me).sort((a,b)=>b.v-a.v),inn=xf.filter(x=>x.to===me);
   let kind='ok',txt,amt=null;
-  if(inn.length){kind='rcv';txt=[h('span',{class:'vb'},`You receive from ${inn.length} ${inn.length===1?'family':'families'}`)];amt=fmt(inn.reduce((s,x)=>s+x.v,0))}
-  else if(out.length===1){kind='pay';txt=[h('span',{class:'vb'},'You pay '),who(out[0].to)];amt=fmt(out[0].v)}
-  else if(out.length>1){kind='pay';txt=[h('span',{class:'vb'},`You pay ${out.length} families: `),out.map((y,i)=>[i?h('span',{class:'vb'},' + '):null,who(y.to),h('b',{class:'num'},fmt(y.v))])]}
+  if(inn.length){kind='rcv';txt=[h('span',{class:'vb'},`${SETTLE_FINAL?'You':'So far, you'} receive from ${inn.length} ${inn.length===1?'family':'families'}`)];amt=fmt(inn.reduce((s,x)=>s+x.v,0))}
+  else if(out.length===1){kind='pay';txt=[h('span',{class:'vb'},SETTLE_FINAL?'You pay ':'So far, you pay '),who(out[0].to)];amt=fmt(out[0].v)}
+  else if(out.length>1){kind='pay';txt=[h('span',{class:'vb'},`${SETTLE_FINAL?'You':'So far, you'} pay ${out.length} families: `),out.map((y,i)=>[i?h('span',{class:'vb'},' + '):null,who(y.to),h('b',{class:'num'},fmt(y.v))])]}
   else txt=[h('span',{class:'vb'},'Nothing to pay or receive.')];
   return h('div',{class:'fchips'},h('div',{class:`fchip ${kind} me`},h('span',{class:'ft'},txt),amt?h('b',{class:'amt num'},amt):null));
 }

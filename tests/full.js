@@ -657,7 +657,7 @@ p=await mk({me:9,w:390,now:'2026-12-06T09:00:00+11:00'});await go(p,'money');
 const grp=await p.evaluate(()=>[...document.querySelectorAll('#moneyTop .xg')].map(g=>({to:g.querySelector('.xg-h .who').textContent,n:g.querySelectorAll('.xfer').length})));
 ck('S25 payments grouped under each receiver, biggest first',grp.length===2&&grp[0].to===NAMES[4]&&grp.reduce((a,g)=>a+g.n,0)===(await p.locator('#moneyTop .xfer').count()),JSON.stringify(grp));
 const chips=await p.evaluate(()=>[...document.querySelectorAll('#moneyTop .fchip')].map(c=>c.innerText.replace(/\s+/g,' ').trim()));
-ck('S25 only my own chip, above the table: whom I pay',chips.length===1&&/^You pay Pramode & Manju \$177\.7\d$/.test(chips[0])&&await p.locator('#moneyTop .fchip.me').count()===1,JSON.stringify(chips));
+ck('S25 only my own chip, above the table: whom I pay',chips.length===1&&/^So far, you pay Pramode & Manju \$177\.7\d$/.test(chips[0])&&await p.locator('#moneyTop .fchip.me').count()===1,JSON.stringify(chips));
 ck('S25 chip comes before the table',await p.evaluate(()=>{const c=document.querySelector('#moneyTop .fchip'),d=document.querySelector('#moneyTop .xg');return !!(c.compareDocumentPosition(d)&Node.DOCUMENT_POSITION_FOLLOWING)}));
 ck('S25 group heading says "receives" with the total',/Pramode & Manju\s*receives \$1,\d{3}\.\d\d/.test((await p.locator('#moneyTop .xg-h').first().innerText()).replace(/\n/g,' ')));
 ck('S25 each row shows "pays"',await p.locator('#moneyTop .xfer .vb:text-is("pays")').count()===await p.locator('#moneyTop .xfer').count());
@@ -671,7 +671,7 @@ ck('S25 my own payment is highlighted',await p.locator('#moneyTop .xfer.me:has-t
 ck('S25 each row still reads "X pays Y $amount" for screen readers',/pays/.test(await p.locator('#moneyTop .xfer').first().textContent()));
 await p.locator('#moneyTop').screenshot({path:__dirname+'/shots/settle-grouped.png'});
 await p.close();
-for(const [m,re,label] of [[4,/^You receive from 6 families \$1,\d{3}\.\d\d$/,'receiver'],[8,/^You pay 2 families: Pramode & Manju \$\d+\.\d\d \+ Rajesh & Parvathy \$\d+\.\d\d$/,'pays two families']]){
+for(const [m,re,label] of [[4,/^So far, you receive from 6 families \$1,\d{3}\.\d\d$/,'receiver'],[8,/^So far, you pay 2 families: Pramode & Manju \$\d+\.\d\d \+ Rajesh & Parvathy \$\d+\.\d\d$/,'pays two families']]){
   p=await mk({me:m,now:'2026-12-06T09:00:00+11:00'});await go(p,'money');
   const c=await p.evaluate(()=>[...document.querySelectorAll('#moneyTop .fchip')].map(c=>c.innerText.replace(/\s+/g,' ').trim()));
   ck(`S25 ${label}: own chip reads right`,c.length===1&&re.test(c[0]),JSON.stringify(c));await p.close();
@@ -686,7 +686,8 @@ await L.seed('expenses','o1',{what:'House',amount:900,paidBy:4,cat:'Accommodatio
 await L.seed('expenses','o2',{what:'Costco run',amount:90,paidBy:6,cat:'Food and drinks',split:'all',notes:'',ts:2});
 p=await mk({me:9,now:'2026-12-06T09:00:00+11:00'});await go(p,'trip');
 let ox=await p.innerText('#ovExp');
-ck('S26 Sunday Overview: Expenses card with total, not-final pill and my chip, no latest expense',ox.includes('Expenses')&&ox.includes('Not final yet')&&ox.includes('$3,690.00')&&ox.includes('$410.00')&&ox.includes('Includes $300.00 per family paid upfront')&&/You pay/.test(ox)&&!ox.includes('Latest'),ox.replace(/\n/g,' | '));
+ck('S26 Sunday Overview: Expenses card with total, not-final pill and my chip, no latest expense',ox.includes('Expenses')&&/Not final yet\s*· don't pay anyone yet/.test(ox)&&ox.includes('$3,690.00')&&ox.includes('$410.00')&&ox.includes('Includes $300.00 per family paid upfront')&&/So far, you pay/.test(ox)&&!ox.includes('Latest'),ox.replace(/\n/g,' | '));
+ck('S26 not-final warning is the first thing in the card',await p.evaluate(()=>{const c=document.querySelector('#ovExp .card');return c.firstElementChild.classList.contains('nf')&&c.firstElementChild.getAttribute('role')==='status'}));
 ck('S26 Expenses card is the first thing on the page, above the 5 years header',await p.evaluate(()=>{const c=document.querySelector('#ovExp .card'),hr=document.querySelector('#v-trip .hero');return !!(c.compareDocumentPosition(hr)&Node.DOCUMENT_POSITION_FOLLOWING)}));
 ck('S26 Expenses card sits above the page links, Expenses is the first link',await p.evaluate(()=>{const c=document.querySelector('#ovExp .card'),j=document.getElementById('jump');return !!(c.compareDocumentPosition(j)&Node.DOCUMENT_POSITION_FOLLOWING)&&j.querySelector('a').getAttribute('href')==='#money'}));
 await p.screenshot({path:__dirname+'/shots/overview-sunday.png',fullPage:false});
