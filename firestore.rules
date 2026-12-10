@@ -29,6 +29,15 @@ service cloud.firestore {
         && (request.resource.data.split == 'all'
             || (request.resource.data.split is list && request.resource.data.split.size() <= 10));
     }
+    match /paid/{id} {
+      allow read: if true;
+      allow delete: if true;
+      allow create, update: if id.matches('^[0-9]{1,2}-[0-9]{1,2}$')
+        && request.resource.data.keys().hasOnly(['from','to','amt','ts'])
+        && request.resource.data.from is number && request.resource.data.from >= 1 && request.resource.data.from <= 10
+        && request.resource.data.to is number && request.resource.data.to >= 1 && request.resource.data.to <= 10
+        && n(request.resource.data,'amt',0,100000);
+    }
     match /meals/{id} {
       allow read: if true;
       allow create, update: if request.resource.data.keys().hasOnly(['owner','menu','note'])

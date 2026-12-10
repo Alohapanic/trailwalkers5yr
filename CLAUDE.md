@@ -18,6 +18,7 @@ My trip, Overview, What are we doing?, Route, The house, Who is coming?, Food, W
 | `bring` | Packing items: `what, cat, who, qty, cost, notes, packed, ts` | `who` is a family number, 0 = unclaimed. A `cost` counts as an expense paid by `who`. |
 | `expenses` | `what, amount, paidBy, cat, split, notes, ts` | `split` is `'all'` or a list of family numbers. |
 | `eta` | Arrival time per family, doc id = family number: `{plan}` | Older docs may also have `seats` (ignored). |
+| `paid` | Paid marks, doc id `from-to` (family numbers): `{from, to, amt, ts}` | Payer marks a settle-up payment paid; delete = undo. Read separately, never blocks the page. |
 | `meals`, `settings` | Old data, no longer read by the page | Safe to leave. |
 
 The page only stores family **numbers**, never names.
@@ -48,14 +49,15 @@ Edit `a` / `k` in `FAM`, update the `data-n` fallback numbers in the HTML and th
 
 ## Expenses extras
 - `SETTLE_FINAL` in `index.html` is `true` (set when the owner said "ready to settle"): settle-up says "Final · pay now", chips say "You pay" / "You receive", and the Overview card shows a Final pill. To go back to draft wording, set it to `false` and restore the "not final yet" / "So far, you pay" expectations in `tests/full.js` (S20, S23, S25, S26).
+- `LOCKED=true` in `index.html`: all editing is closed (acts like the kids' link, `ro`), except the "Mark as paid" / "Undo" buttons on the viewer's own settle-up payments (Expenses and My trip). Honour-system only: the database rules still accept edits to `bring` / `expenses`. Set `false` to reopen editing. Tests serve the page with `LOCKED=false` unless `L.locked=true` (S28).
 - `UPFRONT=300`: every family paid $300 upfront for the house. It is added to Total trip cost, Per family, By category and a fixed "House, paid upfront" row, but never to who pays whom (it is equal for all).
 - Settle-up is grouped by receiver, with the viewer's own "You pay" chip on top. "See split" on each expense shows each family's share (`compute().per`).
 - Money figures roll (`money()` / `runCounts()`, class `roll`; do not reuse `cnt`, which is the menu badge). They replay on every page open and respect reduced motion.
 
 ## Testing
-See `tests/README.md`. The suite runs the real page with the real Firebase SDK against the Firestore emulator using `firestore.rules`, and checks every page, every save, older-data compatibility, expense maths and the security rules. Last full run: 387 of 387 passed.
+See `tests/README.md`. The suite runs the real page with the real Firebase SDK against the Firestore emulator using `firestore.rules`, and checks every page, every save, older-data compatibility, expense maths and the security rules. Last full run: 401 of 401 passed.
 - Tests pin the clock to 1 Dec 2026 (`mk({now})` in `tests/full.js`) and turn animations off (`motion:false`) unless a test sets its own. Without the pinned clock, date-based pages would break older tests.
-- S18 dinner together, S19 on the road, S20 pages by trip day, S21 home weather, S22 Sunday visit, S23 Sunday opens on Expenses, S24 See split, S25 settle-up layout, S26 Sunday home page and rolling figures, S27 $300 upfront.
+- S18 dinner together, S19 on the road, S20 pages by trip day, S21 home weather, S22 Sunday visit, S23 Sunday opens on Expenses, S24 See split, S25 settle-up layout, S26 Sunday home page and rolling figures, S27 $300 upfront, S28 locked editing and Paid marks.
 
 ## How the owner likes to work
 - Make the change, run the full test suite, then push to `main` only after the owner says so (usually "once it passes all tests, push it").

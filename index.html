@@ -338,6 +338,9 @@ tfoot td{font-weight:700;border-top:2px solid var(--line)}
 .xfer .a{font-family:var(--display);font-weight:700;font-size:1.1rem;text-align:right}
 .xfer.me{background:color-mix(in srgb,var(--gold) 14%,var(--surface));border-radius:8px;margin-inline:-6px;padding-inline:10px 6px}
 .xfer.me .who{font-weight:700}
+.xfer .a{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:6px}
+.xfer.paid .num,.xfer.paid .who{opacity:.6}
+.paysum{font-size:.9rem;font-weight:600;margin:6px 0}
 
 /* sheet */
 .sheet-back{position:fixed;inset:0;z-index:50;background:rgba(8,14,16,.55);display:flex;align-items:flex-end;justify-content:center}
@@ -666,9 +669,12 @@ function badge(n){return h('span',{class:'badge',style:FB[n]?`background:var(--f
 function who(n){return FB[n]?h('span',{class:'who'},badge(n),FB[n].name):h('span',{class:'muted'},'Unassigned')}
 function toast(msg){const t=h('div',{class:'toast',role:'status'},msg);document.body.append(t);setTimeout(()=>t.remove(),2400)}
 
-const S={bring:[],exp:[],eta:{}};
+const S={bring:[],exp:[],eta:{},paid:{}};
 const L={bring:false,exp:false,eta:false};
-let db=FS,ro=new URLSearchParams(location.search).has('kids'),me=parseInt(lsGet('tw-me')||'0',10)||0,bringFilter='all';
+/* After the trip all editing is closed. Only the "Paid" marks on Expenses still save. Set false to reopen editing. */
+const LOCKED=true;
+const kids=new URLSearchParams(location.search).has('kids');
+let db=FS,ro=kids||LOCKED,me=parseInt(lsGet('tw-me')||'0',10)||0,bringFilter='all';
 
 /* ---------- money maths ----------
    Everything is worked in whole cents so balances always add up to exactly zero.
@@ -1129,6 +1135,15 @@ function editItem(i,cat){
   },onDelete:isNew?null:()=>del('bring',i.id),done:isNew?'Item added':'Saved'});
 }
 
+/* "Paid" marks: one doc per payment in the `paid` collection, id "from-to". The payer marks it; everyone sees it. */
+const payId=x=>x.from+'-'+x.to,isPaid=x=>!!S.paid[payId(x)];
+function markPaid(x,on){
+  if(kids){toast('This link is view only.');return}
+  if(!db){toast('Could not save');return}
+  const r=db.doc('paid/'+payId(x));
+  (on?r.set({from:x.from,to:x.to,amt:x.v,ts:Date.now()}):r.delete())
+    .then(()=>toast(on?'Marked as paid. Thank you!':'Mark removed')).catch(()=>toast('Could not save'));
+}
 /* Settle-up payments grouped by who receives the money: one heading per receiver, one short row per payer */
 function xferList(xf){
   const to=[...new Set(xf.map(x=>x.to))].map(n=>({n,rows:xf.filter(x=>x.to===n).sort((a,b)=>b.v-a.v)}));
@@ -1136,10 +1151,13 @@ function xferList(xf){
   return to.map(g=>h('div',{class:'xg'},
     h('div',{class:'xg-h'},who(g.n),h('span',{class:'rc'},'receives ',h('b',{class:'num'},fmt(g.tot)))),
     g.rows.map(x=>{const also=xf.filter(y=>y.from===x.from&&y.to!==x.to);
-      return h('div',{class:'xfer'+(me&&(x.from===me||x.to===me)?' me':'')},
+      const pd=isPaid(x),mine=me&&x.from===me&&!kids;
+      return h('div',{class:'xfer'+(me&&(x.from===me||x.to===me)?' me':'')+(pd?' paid':'')},
         h('span',{class:'pf'},who(x.from),h('span',{class:'vb'},' pays'),h('span',{class:'sr'},who(x.to)),
           also.length?h('small',{class:'also'},'also pays '+also.map(y=>FB[y.to].name).join(' and ')):null),
-        h('span',{class:'a num'},fmt(x.v)))})));
+        h('span',{class:'a num'},fmt(x.v),
+          pd?h('span',{class:'pill ok pd'},'Paid ✓'):null,
+          mine?h('button',{class:'btn sm paybtn'+(pd?'':' pri'),type:'button',onclick:()=>markPaid(x,!pd)},pd?'Undo':'Mark as paid'):null))})));
 }
 /* My family's own chip: whom we pay, or what we receive. The full table follows. */
 function famChips(xf,anim){
@@ -1182,7 +1200,7 @@ function renderMoney(){
   const mid=$('moneyMid');mid.replaceChildren();
   // settle up
   const set=h('div',{class:'card'},h('div',{class:'sec-h'},h('h2',null,'Settle up'),t.xf.length?h('span',{class:'muted num'},t.xf.length+(t.xf.length===1?' payment':' payments')):null),h('p',{class:'muted'},'Costs are split equally per family.'));
-  if(t.xf.length)set.append(settleStatus(),...[famChips(t.xf)].filter(Boolean),...xferList(t.xf),h('p',{class:'muted small'},ROUND_NOTE),h('p',{class:'muted small'},PAY_NOTE));
+  if(t.xf.length)set.append(settleStatus(),h('p',{class:'paysum'},`${t.xf.filter(isPaid).length} of ${t.xf.length} payments marked paid`),...[famChips(t.xf)].filter(Boolean),...xferList(t.xf),h('p',{class:'muted small'},ROUND_NOTE),h('p',{class:'muted small'},PAY_NOTE));
   else set.append(h('div',{class:'empty'},S.exp.length?'Everyone is settled.':'Add an expense to see who pays whom.'));
   if(ph==='sun'||ph==='after'){set.classList.add('hl');set.querySelector('h2').textContent=t.xf.length?(SETTLE_FINAL?'Final · pay now':'Settle up · not final yet'):'Settle up';set.style.marginTop='12px';top.append(set)}else mid.append(set);
   // balances
@@ -1400,7 +1418,7 @@ function countdown(){
 
 /* ---------- nav ---------- */
 function show(){
-  let id=(location.hash||'').slice(1);if(!TABS.some(t=>t[0]===id))id=!id&&!ro&&(phase()==='sun'||phase()==='after')?'money':'trip';
+  let id=(location.hash||'').slice(1);if(!TABS.some(t=>t[0]===id))id=!id&&!kids&&(phase()==='sun'||phase()==='after')?'money':'trip';
   document.querySelectorAll('.view').forEach(v=>{if(v.id.startsWith('v-'))v.classList.toggle('on',v.id==='v-'+id)});
   document.querySelectorAll('.nav').forEach(a=>{if(a.dataset.id===id)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   $('curTitle').textContent=TT[id];
@@ -1428,7 +1446,7 @@ function init(){
   if(ro)document.body.classList.add('ro');
   drawTrail();tick();setInterval(tick,60e3);document.querySelectorAll('[data-n]').forEach(e=>{e.textContent=TOT[e.dataset.n]});
   renderPlan();renderPeople();renderHouse();renderAll();
-  if(!ro&&!lsGet('tw-welcomed')){lsSet('tw-welcomed','1');setTimeout(()=>showWelcome(true),500)}
+  if(!kids&&!LOCKED&&!lsGet('tw-welcomed')){lsSet('tw-welcomed','1');setTimeout(()=>showWelcome(true),500)}
   window.addEventListener('hashchange',show);show();
 }
 
@@ -1441,6 +1459,8 @@ async function connect(){
   watch('bring',s=>{S.bring=s.docs.map(d=>({id:d.id,...d.data()}))},'bring');
   watch('expenses',s=>{S.exp=s.docs.map(d=>({id:d.id,...d.data()}))},'exp');
   watch('eta',s=>{S.eta={};s.docs.forEach(d=>S.eta[d.id]=d.data())},'eta');
+  /* Paid marks never block the page: if the rules are not published yet, the marks simply do not show. */
+  db.collection('paid').onSnapshot(s=>{S.paid={};s.docs.forEach(d=>S.paid[d.id]=d.data());renderAll()},()=>{});
 }
 init();connect();
 

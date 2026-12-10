@@ -6,7 +6,7 @@ const H={'Authorization':'Bearer owner','Content-Type':'application/json'};
 exports.clear=()=>fetch(`${BASE}/emulator/v1/projects/${P}/databases/(default)/documents`,{method:'DELETE'});
 exports.seed=async(col,id,data)=>{const r=await fetch(`${BASE}/v1/projects/${P}/databases/(default)/documents/${col}/${id}`,{method:'PATCH',headers:H,body:JSON.stringify({fields:Object.fromEntries(Object.entries(data).map(([k,v])=>[k,toV(v)]))})});if(!r.ok)throw new Error('seed '+await r.text())};
 exports.list=async col=>{const r=await fetch(`${BASE}/v1/projects/${P}/databases/(default)/documents/${col}?pageSize=300`,{headers:H});const j=await r.json();return(j.documents||[]).map(d=>({id:d.name.split('/').pop(),...Object.fromEntries(Object.entries(d.fields||{}).map(([k,v])=>[k,fromV(v)]))}))};
-exports.html=()=>fs.readFileSync(require('path').join(__dirname,'..','index.html'),'utf8').replaceAll('trailwalkers-heyfield-25-d5379','demo-tw');
+exports.html=()=>fs.readFileSync(require('path').join(__dirname,'..','index.html'),'utf8').replaceAll('trailwalkers-heyfield-25-d5379','demo-tw').replace('const LOCKED=true;',exports.locked?'const LOCKED=true;':'const LOCKED=false;');
 exports.fb=()=>fs.readFileSync(__dirname+'/fb.js','utf8');
 const http=require('http');
 exports.serve=()=>new Promise(res=>{const srv=http.createServer((q,r)=>{

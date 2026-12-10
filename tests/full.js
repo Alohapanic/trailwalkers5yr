@@ -763,6 +763,41 @@ ck('S11 rules: deleting an expense is allowed',(await del('expenses/x1'))===200)
 ck('S11 rules: deleting a meal is blocked',(await del('meals/m1'))===403);
 const rd=await fetch(`${BASE}/bring`);ck('S11 rules: anyone with the link can read the lists',rd.status===200);
 
+// ============ S28 editing locked, Paid marks ============
+L.locked=true;
+await L.clear();
+await L.seed('expenses','g1',{what:'House',amount:1200,paidBy:4,cat:'Accommodation',split:'all',notes:'',ts:1});
+await L.seed('expenses','g2',{what:'Dinner',amount:400,paidBy:6,cat:'Food and drinks',split:'all',notes:'',ts:2});
+p=await mk({me:9,now:'2026-12-10T09:00:00+11:00'});await go(p,'money');
+ck('S28 locked: no Add expense, no Edit buttons',await p.locator('#addExp:visible').count()===0&&await p.locator('#moneyTop button:text-is("Add expense")').count()===0&&await p.locator('#expList button:text-matches("Edit")').count()===0);
+await go(p,'bring');
+ck('S28 locked: What to bring? cannot be edited either',await p.locator('#v-bring .w:visible').count()===0&&await p.locator('button:text-is("I\'ll bring")').count()===0);
+await go(p,'money');
+const mine28=await p.locator('#moneyTop .xfer.me .paybtn').count();
+ck('S28 I see a "Mark as paid" button only on my own payment',mine28===1&&await p.locator('#moneyTop .paybtn').count()===1&&(await p.locator('#moneyTop .paybtn').innerText())==='Mark as paid');
+ck('S28 summary starts at 0 marked paid',/^0 of \d+ payments marked paid$/.test(await p.innerText('#moneyTop .paysum')));
+await p.click('#moneyTop .paybtn');await p.waitForTimeout(1200);
+const pd=await L.list('paid');
+ck('S28 marking paid saves one paid doc',pd.length===1&&pd[0].id==='9-4'&&pd[0].from===9&&pd[0].to===4,JSON.stringify(pd));
+ck('S28 row shows Paid ✓ and the button becomes Undo',await p.locator('#moneyTop .xfer.paid .pd').count()===1&&(await p.locator('#moneyTop .paybtn').innerText())==='Undo'&&/^1 of \d+ payments marked paid$/.test(await p.innerText('#moneyTop .paysum')));
+await p.close();
+p=await mk({me:6,now:'2026-12-10T09:00:00+11:00'});await go(p,'money');
+ck('S28 another family sees the Paid mark but no button on it',await p.locator('#moneyTop .xfer.paid .pd').count()===1&&await p.locator('#moneyTop .xfer.paid .paybtn').count()===0);
+await p.close();
+p=await mk({me:9,now:'2026-12-10T09:00:00+11:00'});await p.goto('http://localhost:5000/?kids#money');await p.waitForTimeout(1500);
+ck('S28 kids link: Paid shown but no buttons',await p.locator('#moneyTop .paybtn').count()===0&&await p.locator('#moneyTop .xfer.paid .pd').count()===1);await p.close();
+p=await mk({me:9,now:'2026-12-10T09:00:00+11:00'});await go(p,'money');
+await p.click('#moneyTop .paybtn');await p.waitForTimeout(1200);
+ck('S28 Undo removes the mark',(await L.list('paid')).length===0&&await p.locator('#moneyTop .pd').count()===0);
+ck('S28 no console errors',p.errs.length===0,p.errs.join('|'));await p.close();
+L.locked=false;
+{const put=async(path,fields)=>(await fetch(`${BASE}/${path}`,{method:'PATCH',headers:{'content-type':'application/json'},body:JSON.stringify({fields})})).status;
+ const nv=v=>({integerValue:String(v)});
+ ck('S28 rules: valid paid mark allowed',(await put('paid/3-4',{from:nv(3),to:nv(4),amt:{doubleValue:50.5},ts:nv(1)}))===200);
+ ck('S28 rules: bad id blocked',(await put('paid/abc',{from:nv(3),to:nv(4),ts:nv(1)}))===403);
+ ck('S28 rules: extra field blocked',(await put('paid/3-5',{from:nv(3),to:nv(5),ts:nv(1),x:nv(1)}))===403);
+ ck('S28 rules: family over 10 blocked',(await put('paid/3-4',{from:nv(3),to:nv(11),ts:nv(1)}))===403);}
+
 await b.close();
 const fails=res.filter(r=>!r[0]);process.on('exit',()=>{});
 console.log(`\n==== ${res.length-fails.length} passed, ${fails.length} failed ====`);
