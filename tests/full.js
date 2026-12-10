@@ -800,6 +800,8 @@ ck('S29 the two lines have different amounts',await p.evaluate(()=>{const a=[...
 await p.locator('#moneyTop .fchip.multi .pl .paybtn').first().click();await p.waitForTimeout(1200);
 ck('S29 marking one line paid leaves the other open',await p.locator('#moneyTop .fchip.multi .pl.paid').count()===1&&await p.locator('#moneyTop .fchip.multi .pl:not(.paid) .paybtn:text-is("Mark as paid")').count()===1);
 await p.locator('#moneyTop .fchip.multi').screenshot({path:__dirname+'/shots/two-payments.png'});
+ck('S29 amounts line up in one column whether or not a row is paid; Paid pill never wraps',await p.evaluate(()=>{const r=[...document.querySelectorAll('#moneyTop .xfer .a')].map(e=>Math.round(e.getBoundingClientRect().right));const pills=[...document.querySelectorAll('#moneyTop .pill.pd')].every(e=>e.getBoundingClientRect().height<30);return r.length>=2&&new Set(r).size===1&&pills}));
+await p.locator('#moneyTop').screenshot({path:__dirname+'/shots/settle-aligned.png'});
 await p.close();await L.clear();
 L.locked=false;
 {const put=async(path,fields)=>(await fetch(`${BASE}/${path}`,{method:'PATCH',headers:{'content-type':'application/json'},body:JSON.stringify({fields})})).status;

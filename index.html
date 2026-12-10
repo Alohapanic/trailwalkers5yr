@@ -334,15 +334,20 @@ tfoot td{font-weight:700;border-top:2px solid var(--line)}
 .sst.ok{background:color-mix(in srgb,var(--ok) 14%,var(--surface));border-color:color-mix(in srgb,var(--ok) 40%,var(--line))}
 .fchip.multi{flex-direction:column;align-items:stretch;gap:2px}
 .fchip .pl{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px dashed var(--line)}
-.fchip .pr{display:flex;align-items:center;flex-wrap:wrap;justify-content:flex-end;gap:6px}
+.fchip{flex-wrap:wrap}
+.fchip .pr{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.fchip .pr .pc{flex-basis:auto}
 .fchip .pl.paid .num,.fchip .pl.paid .who{opacity:.6}
 .fchip.me{border:2px solid var(--gold);background:color-mix(in srgb,var(--gold) 14%,var(--surface))}
-.xfer{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;padding:6px 0 6px 4px}
+.xfer{display:grid;grid-template-columns:minmax(0,1fr) auto 4.4rem;align-items:center;gap:10px;padding:6px 0 6px 4px}
+.xfer.wb{grid-template-columns:minmax(0,1fr) auto auto}
+.xfer .st{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:6px}
+.pill.pd,.paybtn{white-space:nowrap}
+.pc{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:nowrap;flex-basis:100%}
 .xfer .who{min-width:0}
 .xfer .a{font-family:var(--display);font-weight:700;font-size:1.1rem;text-align:right}
 .xfer.me{background:color-mix(in srgb,var(--gold) 14%,var(--surface));border-radius:8px;margin-inline:-6px;padding-inline:10px 6px}
 .xfer.me .who{font-weight:700}
-.xfer .a{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:6px}
 .xfer.paid .num,.xfer.paid .who{opacity:.6}
 .paysum{font-size:.9rem;font-weight:600;margin:6px 0}
 
@@ -1158,11 +1163,11 @@ function xferList(xf,noBtn){
     h('div',{class:'xg-h'},who(g.n),h('span',{class:'rc'},'receives ',h('b',{class:'num'},fmt(g.tot)))),
     g.rows.map(x=>{
       const pd=isPaid(x);
-      return h('div',{class:'xfer'+(me&&(x.from===me||x.to===me)?' me':'')+(pd?' paid':'')},
+      return h('div',{class:'xfer'+(noBtn?'':' wb')+(me&&(x.from===me||x.to===me)?' me':'')+(pd?' paid':'')},
         h('span',{class:'pf'},who(x.from),h('span',{class:'vb'},' pays'),h('span',{class:'sr'},who(x.to)),
           null),
-        h('span',{class:'a num'},fmt(x.v),
-          noBtn?(pd?h('span',{class:'pill ok pd'},'Paid ✓'):null):payCtl(x)))})));
+        h('span',{class:'a num'},fmt(x.v)),
+        h('span',{class:'st'},noBtn?(pd?h('span',{class:'pill ok pd'},'Paid ✓'):null):payCtl(x)))})));
 }
 /* My family's own chip: whom we pay, or what we receive. The full table follows. */
 function famChips(xf,anim){
@@ -1175,10 +1180,10 @@ function famChips(xf,anim){
     amtV=Math.round(out.reduce((s,x)=>s+x.v,0)*100)/100;
     return h('div',{class:'fchips'},h('div',{class:'fchip pay me multi'},
       h('div',{class:'ph'},h('span',{class:'ft'},h('span',{class:'vb'},`${SETTLE_FINAL?'You':'So far, you'} pay ${out.length} separate payments, ${fmt(amtV)} in total`))),
-      out.map((y,i)=>h('div',{class:'pl'+(isPaid(y)?' paid':'')},h('span',{class:'ft'},h('span',{class:'vb'},`${i+1}. Pay `),who(y.to)),h('span',{class:'pr'},h('b',{class:'num'},fmt(y.v)),payCtl(y))))));
+      out.map((y,i)=>h('div',{class:'pl'+(isPaid(y)?' paid':'')},h('span',{class:'ft'},h('span',{class:'vb'},`${i+1}. Pay `),who(y.to)),h('span',{class:'pr'},h('b',{class:'num'},fmt(y.v)),h('span',{class:'pc'},payCtl(y)))))));
   }
   else txt=[h('span',{class:'vb'},'Nothing to pay or receive.')];
-  return h('div',{class:'fchips'},h('div',{class:`fchip ${kind} me`},h('span',{class:'ft'},txt),amt?h('b',{class:'amt'},anim?money('me',amtV):amt):null,ctl));
+  return h('div',{class:'fchips'},h('div',{class:`fchip ${kind} me`},h('span',{class:'ft'},txt),amt?h('b',{class:'amt'},anim?money('me',amtV):amt):null,ctl?h('span',{class:'pc'},ctl):null));
 }
 /* Switch to true only when the owner says the expenses are complete ("ready to settle"). */
 const SETTLE_FINAL=true;
