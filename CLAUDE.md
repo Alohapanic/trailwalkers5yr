@@ -55,9 +55,9 @@ Edit `a` / `k` in `FAM`, update the `data-n` fallback numbers in the HTML and th
 - Money figures roll (`money()` / `runCounts()`, class `roll`; do not reuse `cnt`, which is the menu badge). They replay on every page open and respect reduced motion.
 
 ## Testing
-See `tests/README.md`. The suite runs the real page with the real Firebase SDK against the Firestore emulator using `firestore.rules`, and checks every page, every save, older-data compatibility, expense maths and the security rules. Last full run: 401 of 401 passed.
+See `tests/README.md`. The suite runs the real page with the real Firebase SDK against the Firestore emulator using `firestore.rules`, and checks every page, every save, older-data compatibility, expense maths and the security rules. Last full run: 404 of 404 passed.
 - Tests pin the clock to 1 Dec 2026 (`mk({now})` in `tests/full.js`) and turn animations off (`motion:false`) unless a test sets its own. Without the pinned clock, date-based pages would break older tests.
-- S18 dinner together, S19 on the road, S20 pages by trip day, S21 home weather, S22 Sunday visit, S23 Sunday opens on Expenses, S24 See split, S25 settle-up layout, S26 Sunday home page and rolling figures, S27 $300 upfront, S28 locked editing and Paid marks.
+- S18 dinner together, S19 on the road, S20 pages by trip day, S21 home weather, S22 Sunday visit, S23 Sunday opens on Expenses, S24 See split, S25 settle-up layout, S26 Sunday home page and rolling figures, S27 $300 upfront, S28 locked editing and Paid marks, S29 a family paying two people sees separate payment lines (no "also pays" note).
 
 ## How the owner likes to work
 - Make the change, run the full test suite, then push to `main` only after the owner says so (usually "once it passes all tests, push it").

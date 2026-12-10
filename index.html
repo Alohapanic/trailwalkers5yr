@@ -332,6 +332,10 @@ tfoot td{font-weight:700;border-top:2px solid var(--line)}
 .fchip.rcv{background:color-mix(in srgb,var(--ok) 12%,var(--surface))}
 .sst{padding:8px 12px;border-radius:10px;font-size:.92rem;background:color-mix(in srgb,var(--warn) 14%,var(--surface));border:1px solid color-mix(in srgb,var(--warn) 40%,var(--line))}
 .sst.ok{background:color-mix(in srgb,var(--ok) 14%,var(--surface));border-color:color-mix(in srgb,var(--ok) 40%,var(--line))}
+.fchip.multi{flex-direction:column;align-items:stretch;gap:2px}
+.fchip .pl{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px dashed var(--line)}
+.fchip .pr{display:flex;align-items:center;flex-wrap:wrap;justify-content:flex-end;gap:6px}
+.fchip .pl.paid .num,.fchip .pl.paid .who{opacity:.6}
 .fchip.me{border:2px solid var(--gold);background:color-mix(in srgb,var(--gold) 14%,var(--surface))}
 .xfer{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;padding:6px 0 6px 4px}
 .xfer .who{min-width:0}
@@ -1144,31 +1148,37 @@ function markPaid(x,on){
   (on?r.set({from:x.from,to:x.to,amt:x.v,ts:Date.now()}):r.delete())
     .then(()=>toast(on?'Marked as paid. Thank you!':'Mark removed')).catch(()=>toast('Could not save'));
 }
+const payCtl=x=>[isPaid(x)?h('span',{class:'pill ok pd'},'Paid ✓'):null,
+  me&&x.from===me&&!kids?h('button',{class:'btn sm paybtn'+(isPaid(x)?'':' pri'),type:'button',onclick:()=>markPaid(x,!isPaid(x))},isPaid(x)?'Undo':'Mark as paid'):null];
 /* Settle-up payments grouped by who receives the money: one heading per receiver, one short row per payer */
-function xferList(xf){
+function xferList(xf,noBtn){
   const to=[...new Set(xf.map(x=>x.to))].map(n=>({n,rows:xf.filter(x=>x.to===n).sort((a,b)=>b.v-a.v)}));
   to.forEach(g=>g.tot=g.rows.reduce((s,x)=>s+x.v,0));to.sort((a,b)=>b.tot-a.tot);
   return to.map(g=>h('div',{class:'xg'},
     h('div',{class:'xg-h'},who(g.n),h('span',{class:'rc'},'receives ',h('b',{class:'num'},fmt(g.tot)))),
-    g.rows.map(x=>{const also=xf.filter(y=>y.from===x.from&&y.to!==x.to);
-      const pd=isPaid(x),mine=me&&x.from===me&&!kids;
+    g.rows.map(x=>{
+      const pd=isPaid(x);
       return h('div',{class:'xfer'+(me&&(x.from===me||x.to===me)?' me':'')+(pd?' paid':'')},
         h('span',{class:'pf'},who(x.from),h('span',{class:'vb'},' pays'),h('span',{class:'sr'},who(x.to)),
-          also.length?h('small',{class:'also'},'also pays '+also.map(y=>FB[y.to].name).join(' and ')):null),
+          null),
         h('span',{class:'a num'},fmt(x.v),
-          pd?h('span',{class:'pill ok pd'},'Paid ✓'):null,
-          mine?h('button',{class:'btn sm paybtn'+(pd?'':' pri'),type:'button',onclick:()=>markPaid(x,!pd)},pd?'Undo':'Mark as paid'):null))})));
+          noBtn?(pd?h('span',{class:'pill ok pd'},'Paid ✓'):null):payCtl(x)))})));
 }
 /* My family's own chip: whom we pay, or what we receive. The full table follows. */
 function famChips(xf,anim){
   if(!me)return null;
   const out=xf.filter(x=>x.from===me).sort((a,b)=>b.v-a.v),inn=xf.filter(x=>x.to===me);
-  let kind='ok',txt,amt=null,amtV=0;
+  let kind='ok',txt,amt=null,amtV=0,ctl=null;
   if(inn.length){kind='rcv';txt=[h('span',{class:'vb'},`${SETTLE_FINAL?'You':'So far, you'} receive from ${inn.length} ${inn.length===1?'family':'families'}`)];amtV=Math.round(inn.reduce((s,x)=>s+x.v,0)*100)/100;amt=fmt(amtV)}
-  else if(out.length===1){kind='pay';txt=[h('span',{class:'vb'},SETTLE_FINAL?'You pay ':'So far, you pay '),who(out[0].to)];amtV=out[0].v;amt=fmt(amtV)}
-  else if(out.length>1){kind='pay';txt=[h('span',{class:'vb'},`${SETTLE_FINAL?'You':'So far, you'} pay ${out.length} families: `),out.map((y,i)=>[i?h('span',{class:'vb'},' + '):null,who(y.to),h('b',{class:'num'},fmt(y.v))])]}
+  else if(out.length===1){kind='pay';txt=[h('span',{class:'vb'},SETTLE_FINAL?'You pay ':'So far, you pay '),who(out[0].to)];amtV=out[0].v;amt=fmt(amtV);ctl=payCtl(out[0])}
+  else if(out.length>1){
+    amtV=Math.round(out.reduce((s,x)=>s+x.v,0)*100)/100;
+    return h('div',{class:'fchips'},h('div',{class:'fchip pay me multi'},
+      h('div',{class:'ph'},h('span',{class:'ft'},h('span',{class:'vb'},`${SETTLE_FINAL?'You':'So far, you'} pay ${out.length} separate payments, ${fmt(amtV)} in total`))),
+      out.map((y,i)=>h('div',{class:'pl'+(isPaid(y)?' paid':'')},h('span',{class:'ft'},h('span',{class:'vb'},`${i+1}. Pay `),who(y.to)),h('span',{class:'pr'},h('b',{class:'num'},fmt(y.v)),payCtl(y))))));
+  }
   else txt=[h('span',{class:'vb'},'Nothing to pay or receive.')];
-  return h('div',{class:'fchips'},h('div',{class:`fchip ${kind} me`},h('span',{class:'ft'},txt),amt?h('b',{class:'amt'},anim?money('me',amtV):amt):null));
+  return h('div',{class:'fchips'},h('div',{class:`fchip ${kind} me`},h('span',{class:'ft'},txt),amt?h('b',{class:'amt'},anim?money('me',amtV):amt):null,ctl));
 }
 /* Switch to true only when the owner says the expenses are complete ("ready to settle"). */
 const SETTLE_FINAL=true;
@@ -1200,7 +1210,7 @@ function renderMoney(){
   const mid=$('moneyMid');mid.replaceChildren();
   // settle up
   const set=h('div',{class:'card'},h('div',{class:'sec-h'},h('h2',null,'Settle up'),t.xf.length?h('span',{class:'muted num'},t.xf.length+(t.xf.length===1?' payment':' payments')):null),h('p',{class:'muted'},'Costs are split equally per family.'));
-  if(t.xf.length)set.append(settleStatus(),h('p',{class:'paysum'},`${t.xf.filter(isPaid).length} of ${t.xf.length} payments marked paid`),...[famChips(t.xf)].filter(Boolean),...xferList(t.xf),h('p',{class:'muted small'},ROUND_NOTE),h('p',{class:'muted small'},PAY_NOTE));
+  if(t.xf.length)set.append(settleStatus(),h('p',{class:'paysum'},`${t.xf.filter(isPaid).length} of ${t.xf.length} payments marked paid`),...[famChips(t.xf)].filter(Boolean),...xferList(t.xf,!!me),h('p',{class:'muted small'},ROUND_NOTE),h('p',{class:'muted small'},PAY_NOTE));
   else set.append(h('div',{class:'empty'},S.exp.length?'Everyone is settled.':'Add an expense to see who pays whom.'));
   if(ph==='sun'||ph==='after'){set.classList.add('hl');set.querySelector('h2').textContent=t.xf.length?(SETTLE_FINAL?'Final · pay now':'Settle up · not final yet'):'Settle up';set.style.marginTop='12px';top.append(set)}else mid.append(set);
   // balances

@@ -658,12 +658,12 @@ p=await mk({me:9,w:390,now:'2026-12-06T09:00:00+11:00'});await go(p,'money');
 const grp=await p.evaluate(()=>[...document.querySelectorAll('#moneyTop .xg')].map(g=>({to:g.querySelector('.xg-h .who').textContent,n:g.querySelectorAll('.xfer').length})));
 ck('S25 payments grouped under each receiver, biggest first',grp.length===2&&grp[0].to===NAMES[4]&&grp.reduce((a,g)=>a+g.n,0)===(await p.locator('#moneyTop .xfer').count()),JSON.stringify(grp));
 const chips=await p.evaluate(()=>[...document.querySelectorAll('#moneyTop .fchip')].map(c=>c.innerText.replace(/\s+/g,' ').trim()));
-ck('S25 only my own chip, above the table: whom I pay',chips.length===1&&/^You pay Pramode & Manju \$177\.7\d$/.test(chips[0])&&await p.locator('#moneyTop .fchip.me').count()===1,JSON.stringify(chips));
+ck('S25 only my own chip, above the table: whom I pay',chips.length===1&&/^You pay Pramode & Manju \$177\.7\d Mark as paid$/.test(chips[0])&&await p.locator('#moneyTop .fchip.me').count()===1,JSON.stringify(chips));
 ck('S25 chip comes before the table',await p.evaluate(()=>{const c=document.querySelector('#moneyTop .fchip'),d=document.querySelector('#moneyTop .xg');return !!(c.compareDocumentPosition(d)&Node.DOCUMENT_POSITION_FOLLOWING)}));
 ck('S25 group heading says "receives" with the total',/Pramode & Manju\s*receives \$1,\d{3}\.\d\d/.test((await p.locator('#moneyTop .xg-h').first().innerText()).replace(/\n/g,' ')));
 ck('S25 each row shows "pays"',await p.locator('#moneyTop .xfer .vb:text-is("pays")').count()===await p.locator('#moneyTop .xfer').count());
 const twice=await p.evaluate(()=>{const c={};document.querySelectorAll('#moneyTop .xfer').forEach(x=>{const n=x.querySelector('.who').textContent;c[n]=(c[n]||0)+1});return Object.keys(c).filter(k=>c[k]>1)});
-ck('S25 a family paying two people gets an "also pays" note',twice.length>=1&&await p.locator(`#moneyTop .xfer:has(.who:text-is("${twice[0]}")) .also`).count()===2,JSON.stringify(twice));
+ck('S25 a family paying two people: table has no confusing "also pays" note',twice.length>=1&&await p.locator('#moneyTop .also').count()===0,JSON.stringify(twice));
 ck('S25 final: heading and "Final. Please pay now" note, no "not final" wording',await p.locator('#moneyTop h2:text-is("Final · pay now")').count()===1&&(await p.innerText('#moneyTop .sst')).startsWith("Final.")&&(await p.innerText('#moneyTop .sst')).includes("Please pay now.")&&!(await p.innerText('#moneyTop')).includes("Don't pay yet")&&!(await p.innerText('#moneyTop')).includes('So far'));
 ck('S25 PayID note shown',await p.locator('#moneyTop :text("Ask the receiver for their PayID or bank details on WhatsApp.")').count()===1);
 ck('S25 settle day: position tile hidden (the chip says it)',await p.locator('#moneyTop .tile:has-text("position")').count()===0&&await p.locator('#moneyTop .tile').count()===2);
@@ -672,7 +672,7 @@ ck('S25 my own payment is highlighted',await p.locator('#moneyTop .xfer.me:has-t
 ck('S25 each row still reads "X pays Y $amount" for screen readers',/pays/.test(await p.locator('#moneyTop .xfer').first().textContent()));
 await p.locator('#moneyTop').screenshot({path:__dirname+'/shots/settle-grouped.png'});
 await p.close();
-for(const [m,re,label] of [[4,/^You receive from 6 families \$1,\d{3}\.\d\d$/,'receiver'],[8,/^You pay 2 families: Pramode & Manju \$\d+\.\d\d \+ Rajesh & Parvathy \$\d+\.\d\d$/,'pays two families']]){
+for(const [m,re,label] of [[4,/^You receive from 6 families \$1,\d{3}\.\d\d$/,'receiver'],[8,/^You pay 2 separate payments, \$177\.77 in total 1\. Pay Pramode & Manju \$133\.31 Mark as paid 2\. Pay Rajesh & Parvathy \$44\.46 Mark as paid$/,'pays two families']]){
   p=await mk({me:m,now:'2026-12-06T09:00:00+11:00'});await go(p,'money');
   const c=await p.evaluate(()=>[...document.querySelectorAll('#moneyTop .fchip')].map(c=>c.innerText.replace(/\s+/g,' ').trim()));
   ck(`S25 ${label}: own chip reads right`,c.length===1&&re.test(c[0]),JSON.stringify(c));await p.close();
@@ -773,7 +773,7 @@ ck('S28 locked: no Add expense, no Edit buttons',await p.locator('#addExp:visibl
 await go(p,'bring');
 ck('S28 locked: What to bring? cannot be edited either',await p.locator('#v-bring .w:visible').count()===0&&await p.locator('button:text-is("I\'ll bring")').count()===0);
 await go(p,'money');
-const mine28=await p.locator('#moneyTop .xfer.me .paybtn').count();
+const mine28=await p.locator('#moneyTop .fchip.me .paybtn').count();
 ck('S28 I see a "Mark as paid" button only on my own payment',mine28===1&&await p.locator('#moneyTop .paybtn').count()===1&&(await p.locator('#moneyTop .paybtn').innerText())==='Mark as paid');
 ck('S28 summary starts at 0 marked paid',/^0 of \d+ payments marked paid$/.test(await p.innerText('#moneyTop .paysum')));
 await p.click('#moneyTop .paybtn');await p.waitForTimeout(1200);
@@ -790,6 +790,17 @@ p=await mk({me:9,now:'2026-12-10T09:00:00+11:00'});await go(p,'money');
 await p.click('#moneyTop .paybtn');await p.waitForTimeout(1200);
 ck('S28 Undo removes the mark',(await L.list('paid')).length===0&&await p.locator('#moneyTop .pd').count()===0);
 ck('S28 no console errors',p.errs.length===0,p.errs.join('|'));await p.close();
+// S29 a family paying two people sees two separate lines
+await L.clear();
+await L.seed('expenses','g1',{what:'House',amount:1200,paidBy:4,cat:'Accommodation',split:'all',notes:'',ts:1});
+await L.seed('expenses','g2',{what:'Dinner',amount:400,paidBy:6,cat:'Food and drinks',split:'all',notes:'',ts:2});
+L.locked=true;p=await mk({me:8,now:'2026-12-10T09:00:00+11:00'});await go(p,'money');
+ck('S29 two payments: header with total, then one line each with its own button',await p.locator('#moneyTop .fchip.multi .pl').count()===2&&await p.locator('#moneyTop .fchip.multi .pl .paybtn').count()===2&&/2 separate payments, \$177\.77 in total/.test(await p.innerText('#moneyTop .fchip.multi .ph')));
+ck('S29 the two lines have different amounts',await p.evaluate(()=>{const a=[...document.querySelectorAll('#moneyTop .fchip.multi .pl .num')].map(e=>e.textContent);return a.length===2&&a[0]!==a[1]}));
+await p.locator('#moneyTop .fchip.multi .pl .paybtn').first().click();await p.waitForTimeout(1200);
+ck('S29 marking one line paid leaves the other open',await p.locator('#moneyTop .fchip.multi .pl.paid').count()===1&&await p.locator('#moneyTop .fchip.multi .pl:not(.paid) .paybtn:text-is("Mark as paid")').count()===1);
+await p.locator('#moneyTop .fchip.multi').screenshot({path:__dirname+'/shots/two-payments.png'});
+await p.close();await L.clear();
 L.locked=false;
 {const put=async(path,fields)=>(await fetch(`${BASE}/${path}`,{method:'PATCH',headers:{'content-type':'application/json'},body:JSON.stringify({fields})})).status;
  const nv=v=>({integerValue:String(v)});
