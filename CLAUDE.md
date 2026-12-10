@@ -47,7 +47,7 @@ Edit `a` / `k` in `FAM`, update the `data-n` fallback numbers in the HTML and th
 - Sunday visit: Sunil & Diana's home, 6 Oliphant Ct, Mulgrave VIC 3170, 2 to 3:30 PM (Plan, Route, My trip, Overview).
 
 ## Expenses extras
-- `SETTLE_FINAL` in `index.html` is `false`: settle-up says "not final yet, don't pay", and chips say "So far, you pay". When the owner says "ready to settle", set it to `true`, add a test for the final wording, run the suite and push.
+- `SETTLE_FINAL` in `index.html` is `true` (set when the owner said "ready to settle"): settle-up says "Final · pay now", chips say "You pay" / "You receive", and the Overview card shows a Final pill. To go back to draft wording, set it to `false` and restore the "not final yet" / "So far, you pay" expectations in `tests/full.js` (S20, S23, S25, S26).
 - `UPFRONT=300`: every family paid $300 upfront for the house. It is added to Total trip cost, Per family, By category and a fixed "House, paid upfront" row, but never to who pays whom (it is equal for all).
 - Settle-up is grouped by receiver, with the viewer's own "You pay" chip on top. "See split" on each expense shows each family's share (`compute().per`).
 - Money figures roll (`money()` / `runCounts()`, class `roll`; do not reuse `cnt`, which is the menu badge). They replay on every page open and respect reduced motion.

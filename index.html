@@ -1153,7 +1153,7 @@ function famChips(xf,anim){
   return h('div',{class:'fchips'},h('div',{class:`fchip ${kind} me`},h('span',{class:'ft'},txt),amt?h('b',{class:'amt'},anim?money('me',amtV):amt):null));
 }
 /* Switch to true only when the owner says the expenses are complete ("ready to settle"). */
-const SETTLE_FINAL=false;
+const SETTLE_FINAL=true;
 const PAY_NOTE='Ask the receiver for their PayID or bank details on WhatsApp.';
 function settleStatus(){
   return SETTLE_FINAL?h('div',{class:'sst ok'},h('b',null,'Final. '),'All expenses are in. Please pay now.')
