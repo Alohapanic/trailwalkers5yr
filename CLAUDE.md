@@ -40,8 +40,22 @@ Edit `a` / `k` in `FAM`, update the `data-n` fallback numbers in the HTML and th
 ## Security rules
 `firestore.rules` in this repo is a copy of what is published in Firebase. Keep them the same. Rules are published by hand in the Firebase console.
 
+## Date-based behaviour
+- `phase()` (Melbourne time): before, friDay (Fri until 6 PM), friEve, sat, sun (until 11 AM checkout), after. Overview banner, What are we doing? (Now / Next), My trip, Route, Food, What to bring?, The house and Expenses each show extras for the phase. A one-minute timer (`tick()`) keeps them current.
+- From Sunday 5 AM, a plain link opens on Expenses (not the kids' link). The home page leads with an Expenses card; weather is hidden.
+- Friday dinner notes: families arriving by 7:30 PM see "Dinner together in Heyfield?"; later families see others arriving within 45 minutes. Arrival times are free text read by `etaSpan()`.
+- Sunday visit: Sunil & Diana's home, 6 Oliphant Ct, Mulgrave VIC 3170, 2 to 3:30 PM (Plan, Route, My trip, Overview).
+
+## Expenses extras
+- `SETTLE_FINAL` in `index.html` is `false`: settle-up says "not final yet, don't pay", and chips say "So far, you pay". When the owner says "ready to settle", set it to `true`, add a test for the final wording, run the suite and push.
+- `UPFRONT=300`: every family paid $300 upfront for the house. It is added to Total trip cost, Per family, By category and a fixed "House, paid upfront" row, but never to who pays whom (it is equal for all).
+- Settle-up is grouped by receiver, with the viewer's own "You pay" chip on top. "See split" on each expense shows each family's share (`compute().per`).
+- Money figures roll (`money()` / `runCounts()`, class `roll`; do not reuse `cnt`, which is the menu badge). They replay on every page open and respect reduced motion.
+
 ## Testing
-See `tests/README.md`. The suite runs the real page with the real Firebase SDK against the Firestore emulator using `firestore.rules`, and checks every page, every save, older-data compatibility, expense maths and the security rules. Last full run: 245 of 245 passed (S14 removed-family handling, S15 kids' link, S16 "Who am I?", S17 row alignment).
+See `tests/README.md`. The suite runs the real page with the real Firebase SDK against the Firestore emulator using `firestore.rules`, and checks every page, every save, older-data compatibility, expense maths and the security rules. Last full run: 387 of 387 passed.
+- Tests pin the clock to 1 Dec 2026 (`mk({now})` in `tests/full.js`) and turn animations off (`motion:false`) unless a test sets its own. Without the pinned clock, date-based pages would break older tests.
+- S18 dinner together, S19 on the road, S20 pages by trip day, S21 home weather, S22 Sunday visit, S23 Sunday opens on Expenses, S24 See split, S25 settle-up layout, S26 Sunday home page and rolling figures, S27 $300 upfront.
 
 ## How the owner likes to work
 - Make the change, run the full test suite, then push to `main` only after the owner says so (usually "once it passes all tests, push it").
